@@ -19,6 +19,14 @@ W zwykłym czacie możesz uzyskać bardzo dobrą odpowiedź, dopisując do każd
 
 **Dodaj własną preferencję.** W prywatnym projekcie możesz dopisać „Kiedy w tym kursie wyjaśniasz dwa powiązane pojęcia, zakończ jednym diagramem pokazującym ich związek”. Jednorazową prośbę o więcej szczegółów możesz ograniczyć do danej lekcji.
 
+## Co nowego w wersji 0.3?
+
+Współpraca może się pogłębiać podczas zwykłych rozmów, korekt i świadomych wyborów. Agent rozróżnia wypowiedziane wprost preferencje od przypuszczeń. Może sprawdzić hipotezę na niewielkim odwracalnym kroku, ustalić czy wzorzec występuje niezależnie i uwzględnić korektę. To samo kryterium może być właściwe dla jednego projektu i nieprzydatne w innym.
+
+Zapytaj „Czego nauczyłeś się o moim sposobie pracy? Co rzeczywiście potwierdziłem?”. Przegląd preferencji powinien wskazywać źródło, zakres, stan i wyjątki. Możesz skorygować wpis, zawęzić jego obowiązywanie lub go wycofać. Rozpoczęcie pracy nie wymaga profilu ani ankiety.
+
+Opcjonalny [lokalny rejestr preferencji](docs/platforms.md#private-preferences) rozdziela właścicieli i zakresy, umożliwia przegląd dowodów i aktywnych reguł, określenie terminu wygaśnięcia, wstrzymanie, wycofanie oraz usunięcie zarządzanych wpisów. Wymaga jawnej konfiguracji i dostępu lokalnego. Sam mechanizm nie dowodzi, że przewidywanie preferencji poprawi jakość pracy modelu. [Sprawdź na własnych zadaniach](docs/evaluation.md#evaluate-personalization-separately).
+
 ## Jak zacząć w ChatGPT
 
 **Najprostszy wariant** działa bez Pythona i bez instalacji aplikacji.
@@ -49,8 +57,10 @@ python tools/setup_project.py status ../moj-projekt --target codex
 
 Inne cele to `claude` i `copilot`. Wycofanie dopisku wykonuje `python tools/setup_project.py remove ../moj-projekt --target codex`. Wspólny przewodnik zostaje w projekcie. Szczegóły opisuje [instrukcja techniczna](docs/platforms.md).
 
+Jeżeli masz już zainstalowaną wersję 0.2, sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
+
 ## Jak zachować prywatność
 
-Przechowuj [własny profil](examples/profile.example.md) poza publicznym repozytorium. Opcjonalny rejestr SQLite działa lokalnie i nie szyfruje wpisów. Nie synchronizuje się sam z ChatGPT. Instrukcje nie wymagają dostępu do prywatnych rozmów. Asystent korzysta z dostępnych narzędzi i przekazanych źródeł. Zastosowanie każdej procedury zależy od kontekstu i modelu.
+Przechowuj [własny profil](examples/profile.example.md) poza publicznym repozytorium. Opcjonalny [rejestr preferencji 0.3](tools/preferences.py) działa lokalnie i nie szyfruje wpisów. Dla każdego właściciela używa osobnej bazy. [Dotychczasowy rejestr 0.2](tools/memory.py) nadal działa z pierwotnymi ograniczeniami. Bazy nie synchronizują się same z ChatGPT. Usunięcie wpisu rejestru nie usuwa wcześniejszych rozmów, zewnętrznych kopii ani backupów. Asystent korzysta z dostępnych narzędzi i przekazanych źródeł. Zastosowanie procedur zależy od kontekstu i modelu.
 
 Aby wycofać konfigurację w ChatGPT, usuń tylko dodany fragment instrukcji oraz dodany przewodnik lub umiejętność.

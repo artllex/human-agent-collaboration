@@ -36,13 +36,64 @@ python tools/setup_project.py status ../my-project --target codex
 python tools/setup_project.py remove ../my-project --target codex
 ```
 
-The installer adds a managed section and copies the shared guide. It refuses to overwrite a modified section or a conflicting guide. If your assistant already reads AGENTS.md, avoid duplicating the same instructions in another format. To upgrade, remove the old managed sections, review any edits and move the old shared guide aside before installing again. Removal keeps the shared guide for other clients. Delete that file yourself only after all users of it have been removed. No client credentials, global settings or background services are required.
+The installer adds a managed section and copies the shared guide. It refuses to overwrite a modified section or a conflicting guide. If your assistant already reads AGENTS.md, avoid duplicating the same instructions in another format. Removal keeps the shared guide for other clients. Delete that file yourself only after all users of it have been removed. No client credentials, global settings or background services are required.
+
+**Upgrade from 0.2.** Preview the update on an existing project. It updates the installed managed sections together with the shared guide.
+
+```sh
+python -B tools/setup_project.py upgrade ../my-project --dry-run
+python -B tools/setup_project.py upgrade ../my-project
+```
+
+The update refuses modified or conflicting managed content. If it stops, compare the local edits with the older instructions, keep the user's independent instructions and reconcile the changed sections manually. Back up or version the affected files before a manual change. Do not remove unrelated instructions. For ChatGPT, replace only the 0.2 text that you previously added and upload the new guide or skill where used. A guide upgrade does not migrate stored preferences or alter the user's earlier conversations.
 
 **Manual setup.** Merge one short text into the instruction file and copy the matching guide to `.human-agent/guide.md` in your project. Add a sentence asking the assistant to consult that path when relevant. Start a new session and try an [acceptance case](evaluation.md). Client versions, policies and context limits affect what is read.
 
 ## Private preferences
 
-The [example](../examples/profile.example.md) is fictional. Store your own version outside the repository. Share only relevant preferences. The optional local command-line ledger uses an unencrypted SQLite database in `~/.human-agent/memory.sqlite3`. Use a private device and protect backups. This location is separate from the guide inside a project.
+The [example](../examples/profile.example.md) is fictional. Store your own profile outside the repository. Share only relevant preferences. A private profile is optional, and the guide also works within a conversation or with a short profile supplied by the user.
+
+### Preference ledger (0.3)
+
+The optional local `tools/preferences.py` tool uses an unencrypted SQLite database at an explicit path. Use one database per owner, outside public or shared projects. Choose a stable owner identifier and authorize only the required scopes. The local owner identifier checks the expected owner of the file. It is not authentication against other people with operating system access. Restrict file access, and protect any backups.
+
+The following illustrative commands use a fictional owner and project. Replace the sample path with a private destination. Initialization creates the authorized store only when confirmed. Add `--allow-evidence` to initialization only if you also want to retain observations and hypotheses. Apply an explicit preference without assuming consent to a persistent write.
+
+```sh
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner init --scope global --scope demo --confirmed
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner add demo style preference "Use short examples" --source demo-original-message-1 --confirmed
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner show demo --key style
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner review demo
+```
+
+The first invocation establishes the allowed owner and scopes. `show` returns applicable active explicit rules, including authorized global rules unless a matching project rule overrides them. It is the usual read before responding to an affected task. `review` inspects stored records and their history, including evidence and expired entries. Use `review --all` only when the owner requests a complete review. Keep observations and unconfirmed interpretations distinguishable from explicit standing preferences.
+
+Choose a stable identifier for the original source. Refer to the same ID when the original is copied. An optional `--until YYYY-MM-DD` on an entry expires it at the start of that date in UTC. Use `--based-on ID` to record dependencies on earlier entries. These links let the tool address derived entries when their support changes. Replace placeholders with IDs obtained from the review.
+
+```sh
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner allow another-project --confirmed
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner replace ENTRY_ID "Use short worked examples" --source demo-original-message-2 --confirmed
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner withdraw ENTRY_ID "Requested by owner" --source demo-original-message-3 --confirmed
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner pause --confirmed
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner resume --confirmed
+```
+
+Replacement inherits the prior expiry and dependencies unless specified otherwise. Withdrawal stops use of the affected entry and its dependent conclusions while preserving history. Pausing stops regular use and learning through this ledger. Review and forgetting remain available during a pause. The consent flags record the caller's assertion, so verify the owner's actual request.
+
+To delete a managed record, first preview the affected records, then confirm only as authorized by the owner.
+
+```sh
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner forget ENTRY_ID
+python -B tools/preferences.py --db ../private/demo.sqlite3 --owner fictional-owner forget ENTRY_ID --confirmed
+```
+
+Forgetting removes affected history, dependent records and records that share affected sources. It rejects later additions referring to the same original source identifiers. It cannot recognize every paraphrase or copy that uses a different identifier. It is not a forensic erasure guarantee or a deletion request to ChatGPT, backups or external services. Inform the owner of such limits and do not reload forgotten material from those sources. The tool has no automatic conversation import or connection to a hosted model.
+
+Use `revoke SCOPE --confirmed` to stop using and learning in a previously authorized scope while keeping its history available for explicit review and forgetting. `allow SCOPE --confirmed` restores access, so inspect surviving rules before doing so. The active view excludes disabled scopes and dependent rules. The owner ID checks profile selection; it is not authentication. Keep the database protected by operating-system permissions. The file is unencrypted. Profile writes require SQLite's normal DELETE journal mode.
+
+### Legacy ledger (0.2)
+
+Existing users can retain their previous records in `tools/memory.py`, which uses an unencrypted SQLite database in `~/.human-agent/memory.sqlite3` by default. It predates the new explicit owner, permission, expiry and forgetting controls. There is no automatic migration or merging into 0.3. Review any old entries and transfer only authorized, relevant records, using their original source IDs and preserving the distinction between hypotheses and explicit preferences.
 
 ```sh
 python tools/memory.py show demo --key explanations

@@ -10,7 +10,7 @@ METHODS = (
     "knowledge-capture", "collaboration-learning",
 )
 SKILL_NAME = "human-agent-collaboration"
-HEADER = """# Human–Agent Collaboration · 0.2
+HEADER = """# Human–Agent Collaboration · 0.3
 
 Answer in the user's language. Select only the sections that matter for this request.
 Use the user's own criteria and distinguish examples from requirements.

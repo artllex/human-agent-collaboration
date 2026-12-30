@@ -1,5 +1,6 @@
 """Use a disposable copy of the CLI with synthetic policy and guide files."""
 
+import hashlib
 from pathlib import Path
 import runpy
 import shutil
@@ -45,6 +46,11 @@ class ProjectSetupTests(unittest.TestCase):
         result = cli("install", str(self.project), "--target", "codex", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("would install", result.stdout)
+        self.assertEqual(list(self.project.iterdir()), [])
+        self.assertEqual(cli("upgrade", str(self.project), "--target", "codex").returncode, 2)
+        result = cli("upgrade", str(self.project), "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("not installed", result.stdout)
         self.assertEqual(list(self.project.iterdir()), [])
 
     def test_targets_share_guide_and_remove_independently(self):
@@ -119,6 +125,121 @@ class ProjectSetupTests(unittest.TestCase):
             self.invoke("install")
         self.invoke("remove")
         self.assertFalse(self.instructions.exists())
+
+    def previous_release(self):
+        # Match the synthetic v0.2 fixture by the same normalized digests used by the CLI.
+        old_policy, old_guide = self.module["release_files"]()
+        return patch.dict(self.module["upgrade"].__globals__, {
+            "LEGACY_POLICY_SHA256": hashlib.sha256(old_policy).hexdigest(),
+            "LEGACY_GUIDE_SHA256": hashlib.sha256(old_guide.replace(b"\r\n", b"\n")).hexdigest(),
+        })
+
+    def new_release(self):
+        (self.source / "core.en.txt").write_bytes(b"New policy.\nNew second line.\n")
+        (self.source / "guide.md").write_bytes(b"# New guide\n")
+
+    def upgrade(self, dry_run=False):
+        return self.module["upgrade"](self.project, dry_run)
+
+    def test_project_wide_upgrade_preserves_client_edits_and_retries(self):
+        paths = {target: self.project / name for target, name in self.module["TARGETS"].items()}
+        prefixes = {"codex": b"# Old\r\n", "claude": b"Prefix without newline", "copilot": b""}
+        suffix = b"Later local instructions\n"
+        with self.previous_release():
+            for target, path in paths.items():
+                if target != "copilot":
+                    path.write_bytes(prefixes[target])
+                self.invoke("install", target)
+                with path.open("ab") as file:
+                    file.write(suffix)
+            before = {path: path.read_bytes() for path in [*paths.values(), self.guide]}
+            # Also accept an unchanged guide whose newlines have been converted to CRLF.
+            self.guide.write_bytes(before[self.guide].replace(b"\n", b"\r\n"))
+            before[self.guide] = self.guide.read_bytes()
+            self.new_release()
+            self.assertIn("would upgrade 3 target(s)", self.upgrade(True))
+            self.assertEqual(before, {path: path.read_bytes() for path in before})
+            self.assertIn("upgraded 3 target(s)", self.upgrade())
+            self.assertEqual(self.upgrade(), "already current")
+            for target, path in paths.items():
+                self.assertEqual(self.invoke("status", target), "already installed")
+                self.assertTrue(path.read_bytes().startswith(prefixes[target]))
+                self.assertTrue(path.read_bytes().endswith(suffix))
+                self.assertEqual(path.read_bytes().count(b"New policy."), 1)
+                self.invoke("remove", target)
+                self.assertEqual(path.read_bytes(), prefixes[target] + suffix)
+            self.assertEqual(self.guide.read_bytes(), b"# New guide\n")
+
+    def test_upgrade_validates_every_block_and_guide_before_any_change(self):
+        last = self.project / self.module["TARGETS"]["copilot"]
+        with self.previous_release():
+            self.invoke("install", "codex")
+            self.invoke("install", "copilot")
+            before = {self.instructions: self.instructions.read_bytes(),
+                      last: last.read_bytes(), self.guide: self.guide.read_bytes()}
+            self.new_release()
+            # A different valid digest is still not an approved previous release.
+            foreign = self.module["block"]("copilot", True, b"Other release", b"\n")
+            for path, content in ((last, before[last].replace(b"Test policy.", b"My edits.")),
+                                  (last, foreign), (self.guide, b"Local edits")):
+                path.write_bytes(content)
+                expected = {**before, path: content}
+                with self.assertRaises(ValueError):
+                    self.upgrade()
+                self.assertEqual(expected, {p: p.read_bytes() for p in before})
+                path.write_bytes(before[path])
+
+    def test_upgrade_recovers_when_previous_run_stopped_between_targets(self):
+        second = self.project / self.module["TARGETS"]["claude"]
+        with self.previous_release():
+            self.invoke("install")
+            self.invoke("install", "claude")
+            self.new_release()
+            policy, guide = self.module["release_files"]()
+            current = self.module["block"]("codex", True, policy, b"\n")
+            self.instructions.write_bytes(current)
+            self.assertIn("upgraded 1 target(s)", self.upgrade())
+            self.assertEqual(self.instructions.read_bytes(), current)
+            self.assertIn(b"New policy.", second.read_bytes())
+            self.assertEqual(self.guide.read_bytes(), guide)
+
+    def test_upgrade_rolls_back_completed_writes_if_later_save_fails(self):
+        second = self.project / self.module["TARGETS"]["claude"]
+        with self.previous_release():
+            self.invoke("install")
+            self.invoke("install", "claude")
+            before = {p: p.read_bytes() for p in (self.instructions, second, self.guide)}
+            self.new_release()
+            actual_save = self.module["save"]
+
+            def failing_save(path, original, after):
+                if path == second:
+                    raise OSError("simulated write failure")
+                actual_save(path, original, after)
+
+            with patch.dict(self.module["upgrade"].__globals__, {"save": failing_save}):
+                with self.assertRaises(OSError):
+                    self.upgrade()
+            self.assertEqual(before, {p: p.read_bytes() for p in before})
+            self.assertIn("upgraded 2 target(s)", self.upgrade())
+
+    def test_upgrade_can_replace_orphaned_guide_but_refuses_missing_guide(self):
+        with self.previous_release():
+            self.invoke("install")
+            former_guide = self.guide.read_bytes()
+            self.guide.unlink()
+            old_policy = self.instructions.read_bytes()
+            self.new_release()
+            with self.assertRaises(ValueError):
+                self.upgrade()
+            self.assertEqual(self.instructions.read_bytes(), old_policy)
+            self.assertFalse(self.guide.exists())
+            self.guide.write_bytes(former_guide)
+            self.invoke("remove")
+            self.assertIn("upgraded 0 target(s)", self.upgrade())
+            self.assertEqual(self.guide.read_bytes(), b"# New guide\n")
+            self.invoke("install")
+            self.assertEqual(self.invoke("status"), "already installed")
 
     def test_refuse_hard_links(self):
         # Some Windows environments prohibit creating a real hard link.

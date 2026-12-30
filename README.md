@@ -2,7 +2,7 @@
 
 **A practical guide to working with AI agents.** Get help that fits the request, keeps decisions in context and spends effort where a mistake would matter.
 
-[Polski](README.pl.md) · [ChatGPT setup](#start-in-chatgpt) · [Other assistants](docs/platforms.md#code-assistants) · [Try eight scenarios](docs/evaluation.md) · [MIT](LICENSE)
+[Polski](README.pl.md) · [ChatGPT setup](#start-in-chatgpt) · [Other assistants](docs/platforms.md#code-assistants) · [Try evaluation scenarios](docs/evaluation.md) · [MIT](LICENSE)
 
 > “The panel works. Move the label four pixels to the left.”
 >
@@ -29,6 +29,14 @@ In a regular chat, you can get excellent results by specifying the constraints, 
 
 **Make it your own.** Add one scoped preference to a private project, for example “When explaining two related concepts in this course, finish with one diagram that connects them.” A one-off request for detail need not become a permanent rule. [More evaluation prompts](docs/evaluation.md)
 
+## What is new in v0.3?
+
+Build a shared understanding through ordinary conversations, corrections and deliberate choices. The assistant should distinguish what you stated explicitly from a pattern it merely suspects. It can try a low-cost proposal, check whether a pattern recurs independently and adapt after a correction. The same choice may make sense for one project and be unsuitable for another.
+
+Try asking “What have you learned about the way I work? Which parts did I actually confirm?” Then narrow, correct or withdraw an entry. A preference review should include the source, scope, status and any exception. You can start without a profile or onboarding questionnaire.
+
+Persistent memory is optional. The local [preference ledger](docs/platforms.md#private-preferences) separates owners and scopes, shows stored evidence and active rules, supports expiry, withdrawal, pause and deletion of managed records. It requires explicit setup and local access. Its presence does not establish that inferred preferences improve model performance. [Evaluate the approach](docs/evaluation.md#evaluate-personalization-separately) on your own tasks.
+
 ## Start in ChatGPT
 
 **Quick setup for everyday use** · No Python, server or extension required.
@@ -52,7 +60,9 @@ python tools/setup_project.py install ../my-project --target codex
 
 Choose `codex`, `claude` or `copilot`. The optional installer uses Python 3.10+ and the standard library. It preserves unrelated instructions. [Read about removal, updates and manual setup](docs/platforms.md).
 
-## What's inside v0.2
+For an existing installation, use `python -B tools/setup_project.py upgrade ../my-project --dry-run` and review the plan before running it without the dry-run flag. See the [upgrade instructions](docs/platforms.md#code-assistants).
+
+## What's inside v0.3
 
 | When you need to… | Methods |
 | --- | --- |
@@ -64,7 +74,7 @@ Choose `codex`, `claude` or `copilot`. The optional installer uses Python 3.10+ 
 
 ## What stays private
 
-Use the [fictional profile template](examples/profile.example.md) in a private location. Keep personal notes, conversations and databases outside your public project. The optional [SQLite ledger](tools/memory.py) stores decisions locally and supports project-specific exceptions, revisions and withdrawals. It is unencrypted and independent of ChatGPT memory.
+Use the [fictional profile template](examples/profile.example.md) in a private location. Keep personal notes, conversations and databases outside your public project. The optional [preference ledger](tools/preferences.py) stores authorized records in a separate local SQLite database. Set up one database per owner. The 0.2 [ledger](tools/memory.py) is still available for existing records, with its original limits. Neither is encrypted or synchronized with ChatGPT memory. Deleting a record in the new ledger does not remove existing chats, backups or external copies.
 
 These instructions guide an assistant's choices. Results depend on the model, available tools and supplied evidence. No background service runs, no conversations are imported automatically, and the guide grants no additional access.
 
