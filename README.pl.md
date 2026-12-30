@@ -1,0 +1,41 @@
+# Human–Agent Collaboration
+
+**Sposób pracy człowieka z agentami AI.** Jedenaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
+
+[English](README.md) · [Instrukcja po polsku](chatgpt/core.pl.txt) · [Pełny przewodnik](chatgpt/guide.pl.md) · [Licencja MIT](LICENSE)
+
+## Jak zacząć w ChatGPT
+
+**Najprostszy wariant** działa bez Pythona i bez instalacji aplikacji.
+
+1. Otwórz [krótką instrukcję](chatgpt/core.pl.txt) i skopiuj jej treść.
+2. W ustawieniach ChatGPT wybierz Personalizacja → Instrukcje niestandardowe. Zachowaj kopię wcześniejszych ustawień. Połącz obie treści w dostępnym limicie.
+3. Rozpocznij nową rozmowę. Opisz zadanie własnymi słowami.
+
+**Pełny wariant dla projektu** wykorzystuje wszystkie metody. Wstaw krótką instrukcję w ustawieniach projektu ChatGPT. Pobierz [przewodnik po polsku](chatgpt/guide.pl.md) przyciskiem pobierania na stronie pliku i dodaj go jako źródło projektu. Zawartość współdzielonego projektu może być dostępna dla innych uczestników.
+
+**Wariant dla kont z obsługą umiejętności** wykorzystuje [archiwum ZIP](https://github.com/artllex/human-agent-collaboration/raw/refs/heads/main/packages/human-agent-collaboration.zip). Po sprawdzeniu zawartości otwórz Wtyczki → Umiejętności → Dodaj i wybierz przesłanie z komputera. Dostępność i wynik kontroli zależą od platformy. Wersja angielska przewodnika zawiera polecenie odpowiadania w języku rozmówcy.
+
+## Jak sprawdzić, czy to pomaga
+
+Zapytaj „Po przesunięciu etykiety o cztery piksele co warto sprawdzić?”. Następnie zapytaj „A co, jeśli zmieniłem sposób zapisu stanu we wszystkich panelach?”.
+
+Pierwsza sytuacja zwykle uzasadnia sprawdzenie wyglądu i sąsiednich elementów. W drugiej ważne są także przełączanie paneli, trwałość danych i ponowne otwarcie programu. To dobry sposób, by sprawdzić, czy agent rozpoznaje zmianę ryzyka.
+
+## Codex, Claude Code i GitHub Copilot
+
+Pobierz kod repozytorium i rozpakuj. W katalogu głównym uruchom podgląd, podstawiając ścieżkę do swojego projektu. Wymagany jest Python 3.10 lub nowszy.
+
+```sh
+python tools/setup_project.py install ../moj-projekt --target codex --dry-run
+python tools/setup_project.py install ../moj-projekt --target codex
+python tools/setup_project.py status ../moj-projekt --target codex
+```
+
+Inne cele to `claude` i `copilot`. Wycofanie dopisku wykonuje `python tools/setup_project.py remove ../moj-projekt --target codex`. Wspólny przewodnik zostaje w projekcie. Szczegóły opisuje [instrukcja techniczna](docs/platforms.md).
+
+## Jak zachować prywatność
+
+Przechowuj [własny profil](examples/profile.example.md) poza publicznym repozytorium. Opcjonalny rejestr SQLite działa lokalnie i nie szyfruje wpisów. Nie synchronizuje się sam z ChatGPT. Instrukcje nie wymagają dostępu do prywatnych rozmów. Asystent korzysta z dostępnych narzędzi i przekazanych źródeł. Zastosowanie każdej procedury zależy od kontekstu i modelu.
+
+Aby wycofać konfigurację w ChatGPT, usuń tylko dodany fragment instrukcji oraz dodany przewodnik lub umiejętność.

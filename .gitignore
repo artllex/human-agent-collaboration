@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+.venv/
+.env*
+.private/
+private/
+profiles/
+profile.local.*
+.human-agent/
+dist/
+*.zip
+!packages/human-agent-collaboration.zip
+.DS_Store
