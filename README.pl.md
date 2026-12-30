@@ -2,7 +2,22 @@
 
 **Sposób pracy człowieka z agentami AI.** Jedenaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
 
-[English](README.md) · [Instrukcja po polsku](chatgpt/core.pl.txt) · [Pełny przewodnik](chatgpt/guide.pl.md) · [Licencja MIT](LICENSE)
+[English](README.md) · [Instalacja w ChatGPT](#jak-zacząć-w-chatgpt) · [Instrukcja po polsku](chatgpt/core.pl.txt) · [Pełny przewodnik](chatgpt/guide.pl.md) · [Licencja MIT](LICENSE)
+
+## Co to zmienia w porównaniu ze zwykłą rozmową?
+
+W zwykłym czacie możesz uzyskać bardzo dobrą odpowiedź, dopisując do każdego zadania ograniczenia, zakres sprawdzenia i oczekiwany sposób pracy. Tutaj ustalasz te zasady raz. Przy kolejnych zadaniach możesz pisać własnymi słowami. Agent ma sam dobrać potrzebną procedurę. Decyzja o kompromisie nadal należy do Ciebie.
+
+| Spróbuj napisać | Co pozostaje do ustalenia | Po czym poznasz, że to pomaga |
+| --- | --- | --- |
+| „Zmieniłem tylko podpis wykresu. Co sprawdzić?” | Które wcześniejsze wyniki są nadal ważne? | Agent sprawdza widoczność podpisu, sąsiednie etykiety i eksport. Zachowuje wyniki kontroli obliczeń. Gdy zmienił się wspólny sposób wyświetlania jednostek, uwzględnia też inne wykresy. |
+| „Czy możemy przejść na tańszy abonament?” | Z czego wolno zrezygnować? | Zachowuje ustaloną liczbę stanowisk i wymóg eksportu. Porównuje koszty roczne na tych samych warunkach. Przed rekomendacją pokazuje utracone funkcje. |
+| „Zaznaczyłem dobrą odpowiedź. Umiem już to zrobić sam?” | Jak odróżnić rozpoznanie od samodzielności? | Daje jedno nowe zadanie bez podpowiedzi. Czeka na próbę i dopiero potem wskazuje lukę. |
+| „Oceń proces, zanim cokolwiek zmienimy.” | Gdzie kończy się upoważnienie? | Rozdziela potwierdzone problemy i brakujące dane, wskazuje kolejny krok i pozostawia proces bez zmian. |
+
+**Porównaj na własnym zadaniu.** Użyj dwóch nowych rozmów z tym samym modelem, narzędziami i materiałem. Tylko jednej udostępnij przewodnik. Jeżeli używasz globalnych instrukcji, upewnij się, że nie działają w obu próbach. Porównaj liczbę potrzebnych doprecyzowań, ponowionych czynności i przeoczonych kontroli. Przy prostym zadaniu krótsza odpowiedź może wypaść lepiej. Powyższe przykłady pokazują oczekiwane zachowanie. Nie są wynikami pomiaru.
+
+**Dodaj własną preferencję.** W prywatnym projekcie możesz dopisać „Kiedy w tym kursie wyjaśniasz dwa powiązane pojęcia, zakończ jednym diagramem pokazującym ich związek”. Jednorazową prośbę o więcej szczegółów możesz ograniczyć do danej lekcji.
 
 ## Jak zacząć w ChatGPT
 

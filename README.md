@@ -14,6 +14,21 @@
 
 The distinction is the point of this project. The same agent can respond differently when the risk changes, even when both requests sound like small edits.
 
+## What changes in everyday use?
+
+In a regular chat, you can get excellent results by specifying the constraints, level of checking and output style each time. This guide supplies reusable defaults. You still decide which trade-offs to accept. You can describe the job in ordinary language without naming a method.
+
+| Try this request | What the short request leaves open | Behavior to look for |
+| --- | --- | --- |
+| “I only changed a chart caption. What should I recheck?” | Which earlier checks still apply? | Inspect the rendered caption, nearby labels and export. Reuse valid checks of the calculation. If the change touched the shared unit formatter, also check affected charts. |
+| “Can we use a cheaper plan?” | Which requirements can change? | Keep the existing minimum number of seats and export requirement. Compare like-for-like annual cost. Flag any lost feature before recommending a downgrade. |
+| “I knew the right answer. Can I do this on my own?” | What evidence would show independent skill? | Ask for one new task without hints. Wait for the attempt, then diagnose the gap. |
+| “Review this process before we change anything.” | How far should the agent go? | Separate confirmed problems from missing evidence. Give a next step and leave the process unchanged. |
+
+**Try a fair comparison.** Use two fresh chats with the same model, tools and source material. Enable the guide in just one. If you already set global instructions, isolate the comparison first. Check how often you must repeat a constraint, whether the assistant redoes valid work and whether it misses a necessary check. A simpler answer can be better on a simple job. The table gives you criteria for that test. Actual results vary.
+
+**Make it your own.** Add one scoped preference to a private project, for example “When explaining two related concepts in this course, finish with one diagram that connects them.” A one-off request for detail need not become a permanent rule. [More evaluation prompts](docs/evaluation.md)
+
 ## Start in ChatGPT
 
 **Quick setup for everyday use** · No Python, server or extension required.
