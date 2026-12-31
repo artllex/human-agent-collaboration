@@ -48,6 +48,10 @@ class ProjectSetupTests(unittest.TestCase):
         self.assertIn("would install", result.stdout)
         self.assertEqual(list(self.project.iterdir()), [])
         self.assertEqual(cli("upgrade", str(self.project), "--target", "codex").returncode, 2)
+        self.assertEqual(cli("rollback", str(self.project)).returncode, 2)
+        self.assertEqual(cli("upgrade", str(self.project), "--from-release", "old").returncode, 2)
+        self.assertEqual(cli("rollback", str(self.project), "--from-release", "old",
+                             "--target", "codex").returncode, 2)
         result = cli("upgrade", str(self.project), "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("not installed", result.stdout)
@@ -140,6 +144,50 @@ class ProjectSetupTests(unittest.TestCase):
 
     def upgrade(self, dry_run=False):
         return self.module["upgrade"](self.project, dry_run)
+
+    def test_round_trip_v03_with_user_edits_and_unrelated_private_files(self):
+        previous = self.project.parent / "old release"
+        shutil.copytree(self.source, previous / "chatgpt")
+        old_policy, old_guide = self.module["release_files"]()
+        change = self.module["upgrade"]
+        paths = {target: self.project / name for target, name in self.module["TARGETS"].items()}
+        note = self.project / "preferences.sqlite3"
+        note.write_bytes(b"untouched test data")
+        self.instructions.write_bytes(b"Local rules\r\n")
+        for target in paths:
+            self.invoke("install", target)
+        with paths["claude"].open("ab") as file:
+            file.write(b"Outside the block.\n")
+
+        def contents():
+            return {p: p.read_bytes() for p in [*paths.values(), self.guide, note]}
+
+        before = contents()
+        self.new_release()
+        with patch.dict(change.__globals__, {
+            "V03_POLICY_SHA256": hashlib.sha256(old_policy).hexdigest(),
+            "V03_GUIDE_SHA256": hashlib.sha256(old_guide).hexdigest(),
+        }):
+            self.assertIn("upgraded 3", self.upgrade())
+            upgraded = contents()
+            self.assertIn("would restore 0.3.0", change(self.project, True, previous))
+            self.assertEqual(contents(), upgraded)
+            for path in (previous / "chatgpt/core.en.txt", previous / "chatgpt/guide.md",
+                         self.instructions, self.guide):
+                with self.subTest(path=path):
+                    saved = path.read_bytes()
+                    path.write_bytes(saved.replace(b"New policy.", b"Local policy.")
+                                     if path == self.instructions else b"Unexpected version")
+                    unchanged = contents()
+                    with self.assertRaises(ValueError):
+                        change(self.project, False, previous)
+                    self.assertEqual(contents(), unchanged)
+                    path.write_bytes(saved)
+            self.assertIn("restored 0.3.0", change(self.project, False, previous))
+            self.assertEqual(contents(), before)
+            self.assertEqual(change(self.project, False, previous), "already current")
+            self.assertIn("upgraded 3", self.upgrade())
+            self.assertEqual(contents(), upgraded)
 
     def test_project_wide_upgrade_preserves_client_edits_and_retries(self):
         paths = {target: self.project / name for target, name in self.module["TARGETS"].items()}

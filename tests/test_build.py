@@ -13,12 +13,15 @@ import build
 class GuideTests(unittest.TestCase):
     def test_committed_guide_matches_methods(self):
         self.assertEqual(build.guide(), (ROOT / "chatgpt/guide.md").read_text(encoding="utf-8"))
-        self.assertEqual(len(set(build.METHODS)), 11)
+        self.assertEqual(len(set(build.METHODS)), 13)
+        self.assertEqual(build.METHODS[11:], ("conversation-coordination", "observation"))
 
     def test_guides_cover_same_sections(self):
         for name in ("guide.md", "guide.pl.md"):
             text = (ROOT / "chatgpt" / name).read_text(encoding="utf-8")
-            self.assertEqual(re.findall(r"^## (\d+)\.", text, re.M), [str(i) for i in range(1, 12)])
+            self.assertIn("0.4.0", text.splitlines()[0])
+            self.assertEqual(re.findall(r"^## (\d+)\.", text, re.M),
+                             [str(i) for i in range(1, len(build.METHODS) + 1)])
             for level in range(5):
                 self.assertIn(f"V{level}", text)
 
@@ -26,6 +29,24 @@ class GuideTests(unittest.TestCase):
         for lang in ("en", "pl"):
             text = (ROOT / f"chatgpt/core.{lang}.txt").read_text(encoding="utf-8")
             self.assertTrue(300 < len(text) <= 1500)
+            self.assertLessEqual(len(text.replace("\n", "\r\n")), 1500)
+            for keyword in ("ID", "§12", "§13", "HAC"):
+                self.assertIn(keyword, text)
+
+    def test_project_and_preview_controls_in_both_guides(self):
+        examples = {
+            "guide.md": ("One conversation", "archivist", "card ID", "Turn on HAC preview",
+                         "Turn off HAC preview", "HAC microreport", "write rejected"),
+            "guide.pl.md": ("Jedna rozmowa", "archiwisty", "ID karty", "Włącz podgląd HAC",
+                            "Wyłącz podgląd HAC", "Mikroraport HAC", "zapis odrzucony"),
+        }
+        for name, (one, role, card, *commands) in examples.items():
+            text = (ROOT / "chatgpt" / name).read_text(encoding="utf-8")
+            coordination, reporting = text.split("## 12. ", 1)[1].split("## 13. ", 1)
+            for term in (one, role, card):
+                self.assertIn(term, coordination)
+            for term in (*commands, "AB", "BA", "B − A"):
+                self.assertIn(term, reporting)
 
     def test_text_only_archive(self):
         stream = io.BytesIO()
@@ -37,6 +58,9 @@ class GuideTests(unittest.TestCase):
             self.assertEqual(set(z.namelist()), expected | {prefix + "SKILL.md", prefix + "LICENSE.txt"})
             entry = z.read(prefix + "SKILL.md").decode()
             self.assertTrue(entry.startswith("---\nname: " + build.SKILL_NAME + "\n"))
+            self.assertIn("0.4.0", entry)
+            self.assertEqual(re.findall(r"^\d+\. .*?\(references/(.+?)\.md\)$", entry, re.M),
+                             list(build.METHODS))
             self.assertEqual({prefix + path for path in re.findall(r"\]\(([^)]+)\)", entry)}, expected)
             self.assertTrue(all(b"\x00" not in z.read(name) for name in z.namelist()))
 

@@ -9,6 +9,7 @@ private/
 profiles/
 profile.local.*
 .human-agent/
+*.jsonl
 dist/
 *.zip
 !packages/human-agent-collaboration.zip

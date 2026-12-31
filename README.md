@@ -29,7 +29,15 @@ In a regular chat, you can get excellent results by specifying the constraints, 
 
 **Make it your own.** Add one scoped preference to a private project, for example “When explaining two related concepts in this course, finish with one diagram that connects them.” A one-off request for detail need not become a permanent rule. [More evaluation prompts](docs/evaluation.md)
 
-## What is new in v0.3?
+## What is new in 0.4.0?
+
+**Resume across chats.** Configure one [project card and role map](docs/conversation-roles.md) per project and access scope. With the guide and a verified card ID in place, try “Let's continue Atlas.” The assistant should recover the current lead, decision, exception and next check, or tell you what it cannot verify. One archivist conversation covers the whole project. Each initiative has a lead.
+
+**See the work behind an answer.** Preview starts off. Say “Turn on HAC preview” to show up to one line of methods used in subsequent answers here. “Turn off HAC preview” hides it. Ask for a “HAC microreport” in either mode, optionally quoting an answer. The report distinguishes confirmed results, attempts, reconstructions and unknowns. These commands do not start a log.
+
+**Check the cost.** A turn's measured tokens and elapsed time tell you what that turn used. To estimate a method's contribution, follow the [paired comparison plan](docs/evaluation.md#measure-time-and-token-differences). [Optional local tools](docs/local-tools.md) handle project cards, reports and available counters separately from the text-only guide.
+
+## Working preferences since 0.3
 
 Build a shared understanding through ordinary conversations, corrections and deliberate choices. The assistant should distinguish what you stated explicitly from a pattern it merely suspects. It can try a low-cost proposal, check whether a pattern recurs independently and adapt after a correction. The same choice may make sense for one project and be unsuitable for another.
 
@@ -45,9 +53,9 @@ Persistent memory is optional. The local [preference ledger](docs/platforms.md#p
 2. In ChatGPT, open Settings → Personalization → Custom Instructions. Merge the text with any instructions you already use. Keep a copy of the original.
 3. Start a new chat. Try the two examples above and ask what needs checking.
 
-**Full setup for a project** · Put the same short text in your project instructions and upload the [English guide](chatgpt/guide.md) or [Polish guide](chatgpt/guide.pl.md) as a project source. Use the download button on the guide page. The assistant can then consult the eleven methods without you naming them.
+**Full setup for a project** · Put the same short text in your project instructions and upload the [English guide](chatgpt/guide.md) or [Polish guide](chatgpt/guide.pl.md) as a project source. Use the download button on the guide page. The assistant can then consult the thirteen methods without you naming them. For cross-chat work, add the [project-specific instruction](docs/conversation-roles.md#configure-one-card) only where authorized.
 
-**Optional skill** · If your workspace accepts skill uploads, use the [text-only ZIP](https://github.com/artllex/human-agent-collaboration/raw/refs/heads/main/packages/human-agent-collaboration.zip). Review the [build source](tools/build.py) and [installation steps](docs/platforms.md) first. Availability depends on your client and workspace. The two setups above work independently of the ZIP.
+**Optional skill** · If your workspace accepts skill uploads, use the [text-only ZIP](packages/human-agent-collaboration.zip) from this version. Review the [build source](tools/build.py) and [installation steps](docs/platforms.md) first. Availability depends on your client and workspace. The two setups above work independently of the ZIP.
 
 ## Use it in a code project
 
@@ -62,7 +70,7 @@ Choose `codex`, `claude` or `copilot`. The optional installer uses Python 3.10+ 
 
 For an existing installation, use `python -B tools/setup_project.py upgrade ../my-project --dry-run` and review the plan before running it without the dry-run flag. See the [upgrade instructions](docs/platforms.md#code-assistants).
 
-## What's inside v0.3
+## What's inside 0.4.0
 
 | When you need to… | Methods |
 | --- | --- |
@@ -71,6 +79,7 @@ For an existing installation, use `python -B tools/setup_project.py upgrade ../m
 | Choose an option or explore an idea | [Decision support](methods/decision-support.md) · [Concept development](methods/concept-development.md) |
 | Challenge a conclusion or learn a technique | [Independent review](methods/agent-consultation.md) · [Learning](methods/learning.md) |
 | Preserve decisions and adapt over time | [Context recovery](methods/context-recovery.md) · [Knowledge capture](methods/knowledge-capture.md) · [Working preferences](methods/collaboration-learning.md) |
+| Resume in another conversation or explain a reply | [Conversation roles and the project card](methods/conversation-coordination.md) · [Preview, microreports and cost](methods/observation.md) |
 
 ## What stays private
 
@@ -80,4 +89,4 @@ These instructions guide an assistant's choices. Results depend on the model, av
 
 ## Develop and evaluate
 
-Edit the English methods in `methods/` and update their Polish counterparts in `chatgpt/guide.pl.md`. Rebuild with `python tools/build.py --skill`. Inspect the generated ZIP in `dist/` and replace the matching file in `packages/` after review. The ZIP contains only the instructions, their eleven references and the license. [Run the checks and compare behavior](docs/evaluation.md) before proposing a change. Use fictional examples in public discussions.
+Edit the English methods in `methods/` and update their Polish counterparts in `chatgpt/guide.pl.md`. Rebuild with `python tools/build.py --skill`. Inspect the generated ZIP in `dist/` and replace the matching file in `packages/` after review. The ZIP contains only the instructions, their thirteen references and the license. [Run the checks and compare behavior](docs/evaluation.md) before proposing a change. Use fictional examples in public discussions.

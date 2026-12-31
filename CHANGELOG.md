@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 · 2026-12-31
+
+- Resume ordinary project work from an authorized card by stable ID and project code. Coordinate a single project archivist with a lead per initiative, explicit handovers, corrections, version checks and a manual fallback.
+- Toggle HAC preview for the current conversation, initially off. Request a microreport for a specific answer in either mode, with the evidence and limits of each claim.
+- Separate optional local card, observation and counter tools from the guide. Compare paired runs for elapsed time, token use and quality. Coverage depends on available, uniquely attributable data.
+- Expand the English and Polish guides to thirteen methods. Keep the optional skill text-only and both short instructions within 1,500 characters.
+- Upgrade recognized 0.2 and 0.3.0 project installations. Restore 0.3.0 using verified original instructions and guide. Existing preference stores remain separate.
+
+No background synchronization, continuous logging, profile migration or automatic activation. The candidate makes no measured savings claim.
+
 ## 0.3.0
 
 - Learn from deliberate choices and corrections during ordinary work, distinguishing explicit preferences, observations, and hypotheses. Apply only relevant context and preserve exceptions.

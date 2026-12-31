@@ -1,4 +1,4 @@
-"""Install, upgrade or remove English project instructions. Requires Python 3.10+."""
+"""Install, upgrade, roll back or remove English project instructions. Requires Python 3.10+."""
 
 import argparse
 import hashlib
@@ -22,6 +22,9 @@ END = MARK + b"end -->"
 # Derived from chatgpt/core.en.txt and chatgpt/guide.md at bfab79c560b9a6b2445667835189d17c8585e1a5.
 LEGACY_POLICY_SHA256 = "65f645a670941ab2677627b710b98fda049cde558d9ed1a6c41ef0254d7ee256"
 LEGACY_GUIDE_SHA256 = "2e8ecee53c881a7e0e57b8474dee7b71e9432b5e7d6535166675d6b1a59d4a90"
+# Normalized 0.3.0 policy (including the guide pointer) and shared English guide.
+V03_POLICY_SHA256 = "ba579bfc68a4ec2138355d6ae13f165c2980044519d27e3762a97e7e3a28469e"
+V03_GUIDE_SHA256 = "5ff1b956cd4697ab43ded88c474c5177a709534882a55520a9e872ed6798f577"
 
 
 def checked(path: Path, directory=False):
@@ -100,9 +103,9 @@ def inspect_block(data: bytes, target: str) -> tuple[bytes, bytes | None]:
     return body, None if new and not remaining else remaining
 
 
-def release_files():
-    core = read(SOURCE / "core.en.txt")
-    source = read(SOURCE / "guide.md")
+def release_files(folder=SOURCE):
+    core = read(folder / "core.en.txt")
+    source = read(folder / "guide.md")
     if not core or not core.strip() or not source or not source.strip() or MARK in core:
         raise ValueError("Missing or invalid chatgpt/core.en.txt or chatgpt/guide.md.")
     policy = core.decode("utf-8-sig").strip().replace("\r\n", "\n").encode()
@@ -136,11 +139,22 @@ def apply_upgrade(snapshots, changes):
         raise
 
 
-def upgrade(project: Path, dry_run: bool) -> str:
-    """Upgrade every installed target and the shared guide as a single operation."""
+def upgrade(project: Path, dry_run: bool, rollback_from: Path | None = None) -> str:
+    """Change installed targets and the shared guide together. Never run old code."""
     if not checked(project, directory=True):
         raise ValueError("PROJECT must be an existing directory.")
     policy, source = release_files()
+    allowed_policies = {LEGACY_POLICY_SHA256, V03_POLICY_SHA256}
+    allowed_guides = {LEGACY_GUIDE_SHA256, V03_GUIDE_SHA256}
+    if rollback_from is not None:
+        if not checked(rollback_from, directory=True):
+            raise ValueError("Expected the unpacked 0.3.0 release directory.")
+        allowed_policies = {hashlib.sha256(policy).hexdigest()}
+        allowed_guides = {hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest()}
+        policy, source = release_files(rollback_from / "chatgpt")
+        if (hashlib.sha256(policy).hexdigest() != V03_POLICY_SHA256 or
+                hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest() != V03_GUIDE_SHA256):
+            raise ValueError("Expected unmodified 0.3.0 instructions and guide.")
     guide = project / GUIDE
     shared = read(guide)
     snapshots = {guide: shared}
@@ -158,7 +172,7 @@ def upgrade(project: Path, dry_run: bool) -> str:
         installed.append(target)
         if body == policy:
             continue
-        if hashlib.sha256(body).hexdigest() != LEGACY_POLICY_SHA256:
+        if hashlib.sha256(body).hexdigest() not in allowed_policies:
             raise ValueError(f"Unrecognized installed policy: {path}. Review it manually.")
         changes.append((path, data[:start] + block(target, new, policy, nl) + data[end:]))
 
@@ -168,7 +182,7 @@ def upgrade(project: Path, dry_run: bool) -> str:
         return "not installed"
     normalized = shared.replace(b"\r\n", b"\n")
     if normalized != source.replace(b"\r\n", b"\n"):
-        if hashlib.sha256(normalized).hexdigest() != LEGACY_GUIDE_SHA256:
+        if hashlib.sha256(normalized).hexdigest() not in allowed_guides:
             raise ValueError(f"Conflicting {GUIDE}. Review it manually.")
         changes.append((guide, source))
 
@@ -177,6 +191,9 @@ def upgrade(project: Path, dry_run: bool) -> str:
     if not dry_run:
         apply_upgrade(snapshots, changes)
     count = sum(path != guide for path, _ in changes)
+    if rollback_from is not None:
+        action = "would restore" if dry_run else "restored"
+        return f"{action} 0.3.0 for {count} target(s) and shared guide."
     guide_state = "shared guide upgraded" if any(path == guide for path, _ in changes) else "shared guide current"
     return ("would upgrade" if dry_run else "upgraded") + f" {count} target(s), {guide_state}."
 
@@ -224,23 +241,27 @@ def setup(action: str, project: Path, target: str, dry_run: bool) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("install", "status", "remove", "upgrade"))
+    parser.add_argument("action", choices=("install", "status", "remove", "upgrade", "rollback"))
     parser.add_argument("project", type=Path, metavar="PROJECT")
-    parser.add_argument("--target", choices=TARGETS, help="client (required except for project-wide upgrade)")
+    parser.add_argument("--target", choices=TARGETS, help="client for install, status or remove")
+    parser.add_argument("--from-release", type=Path, help="unpacked 0.3.0 directory for rollback")
     parser.add_argument("--dry-run", action="store_true", help="preview without writing")
     args = parser.parse_args()
-    if args.action == "upgrade" and args.target:
-        parser.error("upgrade is project-wide. Omit --target.")
-    if args.action != "upgrade" and not args.target:
+    project_wide = args.action in ("upgrade", "rollback")
+    if (args.action == "rollback") != (args.from_release is not None):
+        parser.error("--from-release is required for rollback only.")
+    if project_wide and args.target:
+        parser.error(f"{args.action} is project-wide. Omit --target.")
+    if not project_wide and not args.target:
         parser.error("--target is required for this action.")
     try:
-        if args.action == "upgrade":
-            result = upgrade(args.project, args.dry_run)
+        if project_wide:
+            result = upgrade(args.project, args.dry_run, args.from_release)
         else:
             result = setup(args.action, args.project, args.target, args.dry_run)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
-    print(result if args.action == "upgrade" else f"{TARGETS[args.target]}: {result}")
+    print(result if project_wide else f"{TARGETS[args.target]}: {result}")
 
 
 if __name__ == "__main__":

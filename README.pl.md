@@ -1,6 +1,6 @@
 # Human–Agent Collaboration
 
-**Sposób pracy człowieka z agentami AI.** Jedenaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
+**Sposób pracy człowieka z agentami AI.** Trzynaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
 
 [English](README.md) · [Instalacja w ChatGPT](#jak-zacząć-w-chatgpt) · [Instrukcja po polsku](chatgpt/core.pl.txt) · [Pełny przewodnik](chatgpt/guide.pl.md) · [Licencja MIT](LICENSE)
 
@@ -19,7 +19,15 @@ W zwykłym czacie możesz uzyskać bardzo dobrą odpowiedź, dopisując do każd
 
 **Dodaj własną preferencję.** W prywatnym projekcie możesz dopisać „Kiedy w tym kursie wyjaśniasz dwa powiązane pojęcia, zakończ jednym diagramem pokazującym ich związek”. Jednorazową prośbę o więcej szczegółów możesz ograniczyć do danej lekcji.
 
-## Co nowego w wersji 0.3?
+## Co nowego w wersji 0.4.0?
+
+**Powrót do projektu.** Skonfiguruj [kartę i mapę ról](docs/coordination.pl.md) dla danego zakresu dostępu. Z przewodnikiem i potwierdzonym ID karty wystarczy „Wróćmy do Atlasu”. Agent powinien odnaleźć rozmowę prowadzącą, decyzję, wyjątek i następny krok albo wskazać lukę. Jedna rozmowa archiwisty i audytora obejmuje cały projekt. Każde przedsięwzięcie ma własną rozmowę główną.
+
+**Podgląd i mikroraport.** Podgląd zaczyna wyłączony. „Włącz podgląd HAC” dodaje najwyżej jeden wiersz z nazwami użytych metod przy kolejnych odpowiedziach w tym wątku. „Wyłącz podgląd HAC” ukrywa wiersz. „Mikroraport HAC” działa w obu trybach. Możesz wskazać odpowiedź cytatem. Raport odróżnia potwierdzony skutek, próbę, rekonstrukcję i brak danych. Polecenia nie włączają rejestracji.
+
+**Czas i tokeny.** Liczniki jednej odpowiedzi mówią o jej koszcie. Aby ocenić wpływ wybranej metody, porównaj próby z metodą i bez niej według [planu pomiaru](docs/coordination.pl.md#plan-pomiaru). [Opcjonalne narzędzia lokalne](docs/local-tools.md) do karty, raportów i dostępnych liczników działają oddzielnie od przewodnika.
+
+## Preferencje od wersji 0.3
 
 Współpraca może się pogłębiać podczas zwykłych rozmów, korekt i świadomych wyborów. Agent rozróżnia wypowiedziane wprost preferencje od przypuszczeń. Może sprawdzić hipotezę na niewielkim odwracalnym kroku, ustalić czy wzorzec występuje niezależnie i uwzględnić korektę. To samo kryterium może być właściwe dla jednego projektu i nieprzydatne w innym.
 
@@ -37,7 +45,7 @@ Opcjonalny [lokalny rejestr preferencji](docs/platforms.md#private-preferences) 
 
 **Pełny wariant dla projektu** wykorzystuje wszystkie metody. Wstaw krótką instrukcję w ustawieniach projektu ChatGPT. Pobierz [przewodnik po polsku](chatgpt/guide.pl.md) przyciskiem pobierania na stronie pliku i dodaj go jako źródło projektu. Zawartość współdzielonego projektu może być dostępna dla innych uczestników.
 
-**Wariant dla kont z obsługą umiejętności** wykorzystuje [archiwum ZIP](https://github.com/artllex/human-agent-collaboration/raw/refs/heads/main/packages/human-agent-collaboration.zip). Po sprawdzeniu zawartości otwórz Wtyczki → Umiejętności → Dodaj i wybierz przesłanie z komputera. Dostępność i wynik kontroli zależą od platformy. Wersja angielska przewodnika zawiera polecenie odpowiadania w języku rozmówcy.
+**Wariant dla kont z obsługą umiejętności** wykorzystuje [archiwum ZIP](packages/human-agent-collaboration.zip) z tej wersji. Zawiera instrukcję, trzynaście tekstów i licencję. Po sprawdzeniu zawartości otwórz Wtyczki → Umiejętności → Dodaj i wybierz przesłanie z komputera. Dostępność i wynik kontroli zależą od platformy. Wersja angielska przewodnika zawiera polecenie odpowiadania w języku rozmówcy.
 
 ## Jak sprawdzić, czy to pomaga
 
@@ -57,7 +65,9 @@ python tools/setup_project.py status ../moj-projekt --target codex
 
 Inne cele to `claude` i `copilot`. Wycofanie dopisku wykonuje `python tools/setup_project.py remove ../moj-projekt --target codex`. Wspólny przewodnik zostaje w projekcie. Szczegóły opisuje [instrukcja techniczna](docs/platforms.md).
 
-Jeżeli masz już zainstalowaną wersję 0.2, sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
+Jeżeli masz już zainstalowaną wersję 0.2 lub 0.3.0, zachowaj jej kopię i sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
+
+**Powrót do 0.3.0** obejmuje wszystkie zainstalowane cele i wspólny przewodnik. Z katalogu 0.4 uruchom `python -B tools/setup_project.py rollback ../moj-projekt --from-release ../hac-0.3.0 --dry-run`, wskazując katalog poprzedniej wersji z oryginalnymi plikami w `chatgpt/`. Po sprawdzeniu planu usuń flagę podglądu i powtórz polecenie. W ChatGPT przywróć wcześniej zachowane fragmenty instrukcji, przewodnik lub ZIP. Sprawdź osobno dodaną instrukcję karty. Karta i preferencje pozostają w swoim miejscu.
 
 ## Jak zachować prywatność
 
