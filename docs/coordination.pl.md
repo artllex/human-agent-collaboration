@@ -1,4 +1,4 @@
-# Powrót do pracy w kilku rozmowach · 0.4.0
+# Powrót do pracy w kilku rozmowach · 0.5.0
 
 [English](conversation-roles.md) · [Przewodnik](../chatgpt/guide.pl.md) · [Przykładowa karta](../examples/project-card.example.md)
 
@@ -24,6 +24,8 @@
 
 Role można łączyć. Na mapie zachowaj przedsięwzięcie, rolę, stabilne wskazanie wątku, przypisanie przez autora albo przypuszczenie, datę sprawdzenia, źródło i otwartą sprawę. Jeśli archiwista jest niedostępny, wróć do uprawnionych źródeł. Po rozwidleniu porównaj różnice, wspólną historię licz raz.
 
+Samo przypisanie roli nie upoważnia do uruchomienia agenta ani kontaktu z inną rozmową. Stosuj §7 i §14 [przewodnika](../chatgpt/guide.pl.md). Wspólną zależność sprawdza jedna osoba lub agent, chyba że chodzi o niezależną kontrolę. Przekazuj wyłącznie potrzebne zmiany, dowody i ograniczenia. Prowadzący sprawdza syntezę względem celu, zachowując wyjątki i rozbieżności.
+
 Pytanie o powrót nie zleca otwarcia rozmowy. Twórz ją tylko na prośbę. Zweryfikuj utworzenie i przypisanie do projektu oddzielnie. Po niepewnym wyniku sprawdź stan przed ponowieniem. Bez narzędzi podaj tekst do ręcznego użycia. Zmiana prowadzenia wymaga wskazania autora. Następca sprawdza dostęp i odtwarza cel, decyzję z powodem, wyjątek, sprawdzony stan, lukę, odpowiedzialnego i następny krok. Dopiero wtedy odnotuj poprzednika, następcę i przyjęty zakres.
 
 ## Zapis i konflikt
@@ -35,6 +37,10 @@ Sprawdź osobno prawo odczytu i zapisu. Użyj odczytanej wersji jako warunku akt
 Bez bezpiecznej kontroli wersji wyznacz jednego redaktora. Gdy nie ma dostępu, pracuj z dozwolonego fragmentu, zaznacz niepewną aktualność i nazwij lukę. Nie zakładaj drugiej karty. Bez bezpiecznego kanału pozostaw krótką notatkę do ręcznego przekazania. Nie zmieniaj statusu decyzji z powodu braku potwierdzenia zapisu.
 
 > **Do przekazania · Atlas · C1.** Przegląd próby 12 wycofuje z V1 twierdzenie o wersji 2.4. W pracowni sprawdzono 2.3. D1 obowiązuje. Przed zmianą pokazu sprawdź eksport edytora na laptopie. Zapis we wspólnej karcie niepotwierdzony.
+
+## Mikroraport zasobów
+
+„Pokaż koszt tej odpowiedzi” i „Mikroraport zasobów HAC” dotyczą wskazanej lub ostatniej merytorycznej odpowiedzi. Działają też przy wyłączonym podglądzie. Przy niejednoznacznej wersji doprecyzuj wybór. Wskaż, co sprawdzono, które wyniki zachowały ważność, udział agentów, źródło i zakres pomiaru. Zaznacz braki, zwłaszcza gdy dysponujesz tylko sumą dla sesji. [Lokalne narzędzia](local-tools.md) są opcjonalne.
 
 ## Plan pomiaru
 

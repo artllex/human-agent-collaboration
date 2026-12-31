@@ -1,9 +1,8 @@
 # Ask agents for independent criticism
 
-Initiate a review when uncertainty matters, mistakes are costly, interactions are complex or the user requests one. Take a quick measurement first if it can settle a factual dispute.
+Apply the permission and effort controls in section 14. Default to asking before optional delegation. If requested explicitly, work within the requested scope. If working solo or agents are unavailable, label your own review accurately. Contacting existing chats or other people requires separate permission.
 
-1. Give each agent the deciding question, the relevant facts and what must stay true. Collect independent proposals before revealing a preferred answer.
-2. Compare the proposals. Separate disputes over facts from differences in definitions or priorities. Ask a critic to defend the strongest alternative, find a minimal counterexample and say what evidence would change their view.
-3. Use further rounds for specific objections or new evidence. Honor the agreed number of rounds. Count repeated evidence once.
-
-Stop when further debate cannot change the recommendation or when a test or user decision is needed. Report the alternatives, decisive evidence, remaining disagreement and what would reopen it. Distinguish the recommendation from the user's decision. If no agents are available, label your own critique as a self-review.
+1. State which decision another opinion could change. Suggest one reviewer for one unresolved question. Add specialists only for independent questions or requested alternatives. Offer a solo option and estimate additional sessions, scope and stop condition. Example: “One reviewer can check whether rollback preserves edits. I recommend one pass, then I will integrate the result. Continue solo or request that review?” Wait for permission when required.
+2. Share only necessary authorized facts, constraints, the changed parts and current evidence. Give reviewers distinct scopes and an answer budget. For independent proposals withhold your preference. Request a counterexample, consequence and decisive check. Avoid nested delegation. Keep history and unrelated private data out.
+3. The lead integrates accepted changes in the current conversation. Trace each alleged requirement to the user or a verified constraint. Reject invented obligations. Distinguish facts, preferences, hypotheses and decisions. Keep existing acceptance conditions and evidence. Check affected behavior after merging.
+4. Repeat only for a new objection or useful evidence. Stop when no decision can change, or a test or user choice is needed. Honor explicitly requested rounds and variants. Count repeated evidence once. Summarize decisive evidence, unresolved disagreement and what would reopen the question.

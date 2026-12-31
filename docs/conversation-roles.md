@@ -1,4 +1,4 @@
-# Working across project conversations · 0.4.0
+# Working across project conversations · 0.5.0
 
 [Polski](coordination.pl.md) · [Project setup](platforms.md) · [Fictional card](../examples/project-card.example.md)
 
@@ -25,6 +25,8 @@ Start with one conversation for the work. Split off a role when it needs a diffe
 | Research, if needed | Hypotheses, comparisons, counterexamples | Findings, uncertainty and what would change the recommendation |
 
 Allow a small team to combine roles. Keep the product understandable when the audit conversation is unavailable. A user can make a decision in any conversation. A suggestion, a requirement, a code change and a verified result carry different weight.
+
+A role assignment does not authorize creating an agent or contacting another chat. Follow [the delegation controls](../methods/resource-management.md). Have one person or agent check shared dependencies once, unless independent verification is the purpose. Pass only the relevant changes, evidence and constraints. The lead checks the combined result against the user's goal, preserving exceptions and dissent.
 
 ## Open or resume
 

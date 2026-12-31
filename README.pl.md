@@ -1,6 +1,6 @@
 # Human–Agent Collaboration
 
-**Sposób pracy człowieka z agentami AI.** Trzynaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
+**Sposób pracy człowieka z agentami AI.** Czternaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
 
 [English](README.md) · [Instalacja w ChatGPT](#jak-zacząć-w-chatgpt) · [Instrukcja po polsku](chatgpt/core.pl.txt) · [Pełny przewodnik](chatgpt/guide.pl.md) · [Licencja MIT](LICENSE)
 
@@ -19,7 +19,21 @@ W zwykłym czacie możesz uzyskać bardzo dobrą odpowiedź, dopisując do każd
 
 **Dodaj własną preferencję.** W prywatnym projekcie możesz dopisać „Kiedy w tym kursie wyjaśniasz dwa powiązane pojęcia, zakończ jednym diagramem pokazującym ich związek”. Jednorazową prośbę o więcej szczegółów możesz ograniczyć do danej lekcji.
 
-## Co nowego w wersji 0.4.0?
+## Co nowego w wersji 0.5.0?
+
+**Nakład pracy zależy od ryzyka.** Cztery raporty zależą od sposobu eksportu identyfikatorów. Warto zacząć od sprawdzenia próbki „0017”. Jeśli wynik narusza wymaganie, agent w granicach zgody poprawia wspólną przyczynę i sprawdza skutki w raportach. Korzysta z nadal aktualnych wyników. Gdy próby nie przynoszą informacji, zmienia podejście. Zachowuje wymagane kontrole.
+
+**Ty decydujesz o delegowaniu.** Agent domyślnie pracuje samodzielnie. Przed dodatkową konsultacją uzasadnia, ilu agentów proponuje i co każdy miałby sprawdzić. Czeka na zgodę. Wyraźne polecenie skorzystania z agentów wystarcza w podanym zakresie. Możesz osobno określić trzy rzeczy w [bieżącej rozmowie](chatgpt/guide.pl.md).
+
+| Wybór | Przykładowe polecenia |
+| --- | --- |
+| Delegowanie | „Pracuj samodzielnie, bez agentów”, „Pytaj przed użyciem agentów” lub „Masz swobodę konsultacji” |
+| Nakład pracy | „Pracuj oszczędnie” lub „Priorytetem jest jakość” |
+| Długość odpowiedzi | „Sprawdź dokładnie i odpowiedz w dwóch zdaniach”. |
+
+**Zapytaj o dowody.** Polecenia „Pokaż koszt tej odpowiedzi” i „Mikroraport zasobów HAC” działają także przy wyłączonym podglądzie. Sprawdź, co zweryfikowano, jakie wyniki wykorzystano ponownie, ilu agentów pracowało oraz co udało się zmierzyć. Dostępne ustawienia i liczniki zależą od aplikacji oraz uprawnień. Oszczędności wymagają osobnego pomiaru.
+
+## Karty projektu i podgląd od wersji 0.4
 
 **Powrót do projektu.** Skonfiguruj [kartę i mapę ról](docs/coordination.pl.md) dla danego zakresu dostępu. Z przewodnikiem i potwierdzonym ID karty wystarczy „Wróćmy do Atlasu”. Agent powinien odnaleźć rozmowę prowadzącą, decyzję, wyjątek i następny krok albo wskazać lukę. Jedna rozmowa archiwisty i audytora obejmuje cały projekt. Każde przedsięwzięcie ma własną rozmowę główną.
 
@@ -45,7 +59,7 @@ Opcjonalny [lokalny rejestr preferencji](docs/platforms.md#private-preferences) 
 
 **Pełny wariant dla projektu** wykorzystuje wszystkie metody. Wstaw krótką instrukcję w ustawieniach projektu ChatGPT. Pobierz [przewodnik po polsku](chatgpt/guide.pl.md) przyciskiem pobierania na stronie pliku i dodaj go jako źródło projektu. Zawartość współdzielonego projektu może być dostępna dla innych uczestników.
 
-**Wariant dla kont z obsługą umiejętności** wykorzystuje [archiwum ZIP](packages/human-agent-collaboration.zip) z tej wersji. Zawiera instrukcję, trzynaście tekstów i licencję. Po sprawdzeniu zawartości otwórz Wtyczki → Umiejętności → Dodaj i wybierz przesłanie z komputera. Dostępność i wynik kontroli zależą od platformy. Wersja angielska przewodnika zawiera polecenie odpowiadania w języku rozmówcy.
+**Wariant dla kont z obsługą umiejętności** wykorzystuje [archiwum ZIP](packages/human-agent-collaboration.zip) z tej wersji. Zawiera instrukcję, czternaście tekstów i licencję. Po sprawdzeniu zawartości otwórz Wtyczki → Umiejętności → Dodaj i wybierz przesłanie z komputera. Dostępność i wynik kontroli zależą od platformy. Wersja angielska przewodnika zawiera polecenie odpowiadania w języku rozmówcy.
 
 ## Jak sprawdzić, czy to pomaga
 
@@ -65,9 +79,9 @@ python tools/setup_project.py status ../moj-projekt --target codex
 
 Inne cele to `claude` i `copilot`. Wycofanie dopisku wykonuje `python tools/setup_project.py remove ../moj-projekt --target codex`. Wspólny przewodnik zostaje w projekcie. Szczegóły opisuje [instrukcja techniczna](docs/platforms.md).
 
-Jeżeli masz już zainstalowaną wersję 0.2 lub 0.3.0, zachowaj jej kopię i sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
+Jeżeli masz już zainstalowaną wersję 0.2, 0.3.0 lub 0.4.0, zachowaj jej kopię i sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
 
-**Powrót do 0.3.0** obejmuje wszystkie zainstalowane cele i wspólny przewodnik. Z katalogu 0.4 uruchom `python -B tools/setup_project.py rollback ../moj-projekt --from-release ../hac-0.3.0 --dry-run`, wskazując katalog poprzedniej wersji z oryginalnymi plikami w `chatgpt/`. Po sprawdzeniu planu usuń flagę podglądu i powtórz polecenie. W ChatGPT przywróć wcześniej zachowane fragmenty instrukcji, przewodnik lub ZIP. Sprawdź osobno dodaną instrukcję karty. Karta i preferencje pozostają w swoim miejscu.
+**Powrót do 0.4.0 lub 0.3.0** obejmuje wszystkie zainstalowane cele i wspólny przewodnik. Z katalogu 0.5 uruchom `python -B tools/setup_project.py rollback ../moj-projekt --from-release ../hac-0.4.0 --dry-run`, wskazując katalog poprzedniej wersji z oryginalnymi plikami w `chatgpt/`. Aby przywrócić 0.3.0, wskaż katalog tej wersji. Po sprawdzeniu planu usuń flagę podglądu i powtórz polecenie. W ChatGPT przywróć wcześniej zachowane fragmenty instrukcji, przewodnik lub ZIP. Sprawdź osobno dodaną instrukcję karty. Karta i preferencje pozostają w swoim miejscu.
 
 ## Jak zachować prywatność
 

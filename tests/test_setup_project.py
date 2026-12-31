@@ -146,6 +146,12 @@ class ProjectSetupTests(unittest.TestCase):
         return self.module["upgrade"](self.project, dry_run)
 
     def test_round_trip_v03_with_user_edits_and_unrelated_private_files(self):
+        self.check_round_trip("V03", "0.3.0")
+
+    def test_round_trip_v04_with_user_edits_and_unrelated_private_files(self):
+        self.check_round_trip("V04", "0.4.0")
+
+    def check_round_trip(self, prefix, version):
         previous = self.project.parent / "old release"
         shutil.copytree(self.source, previous / "chatgpt")
         old_policy, old_guide = self.module["release_files"]()
@@ -165,12 +171,12 @@ class ProjectSetupTests(unittest.TestCase):
         before = contents()
         self.new_release()
         with patch.dict(change.__globals__, {
-            "V03_POLICY_SHA256": hashlib.sha256(old_policy).hexdigest(),
-            "V03_GUIDE_SHA256": hashlib.sha256(old_guide).hexdigest(),
+            f"{prefix}_POLICY_SHA256": hashlib.sha256(old_policy).hexdigest(),
+            f"{prefix}_GUIDE_SHA256": hashlib.sha256(old_guide).hexdigest(),
         }):
             self.assertIn("upgraded 3", self.upgrade())
             upgraded = contents()
-            self.assertIn("would restore 0.3.0", change(self.project, True, previous))
+            self.assertIn(f"would restore {version}", change(self.project, True, previous))
             self.assertEqual(contents(), upgraded)
             for path in (previous / "chatgpt/core.en.txt", previous / "chatgpt/guide.md",
                          self.instructions, self.guide):
@@ -183,11 +189,27 @@ class ProjectSetupTests(unittest.TestCase):
                         change(self.project, False, previous)
                     self.assertEqual(contents(), unchanged)
                     path.write_bytes(saved)
-            self.assertIn("restored 0.3.0", change(self.project, False, previous))
+            self.assertIn(f"restored {version}", change(self.project, False, previous))
             self.assertEqual(contents(), before)
             self.assertEqual(change(self.project, False, previous), "already current")
             self.assertIn("upgraded 3", self.upgrade())
             self.assertEqual(contents(), upgraded)
+
+    def test_rollback_rejects_mixed_known_versions_before_writing(self):
+        previous = self.project.parent / "mixed release"
+        shutil.copytree(self.source, previous / "chatgpt")
+        policy, guide = self.module["release_files"]()
+        self.new_release()
+        self.invoke("install")
+        before = self.instructions.read_bytes(), self.guide.read_bytes()
+        change = self.module["upgrade"]
+        with patch.dict(change.__globals__, {
+            "V03_POLICY_SHA256": hashlib.sha256(policy).hexdigest(),
+            "V04_GUIDE_SHA256": hashlib.sha256(guide).hexdigest(),
+        }):
+            with self.assertRaisesRegex(ValueError, "matching"):
+                change(self.project, False, previous)
+        self.assertEqual((self.instructions.read_bytes(), self.guide.read_bytes()), before)
 
     def test_project_wide_upgrade_preserves_client_edits_and_retries(self):
         paths = {target: self.project / name for target, name in self.module["TARGETS"].items()}

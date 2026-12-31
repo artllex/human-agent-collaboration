@@ -1,4 +1,4 @@
-# HAC 0.4 · Local tools / Narzędzia lokalne
+# HAC 0.5 · Local tools / Narzędzia lokalne
 
 Python 3.10+ and the standard library are enough for the Python tools. Run the examples from the root of the source distribution. The optional text-only assistant package does not execute programs. No command below enables background collection.
 
@@ -66,3 +66,18 @@ python -B tools/hac_meter.py --meter-source $MeterSource --session-file $Session
 If you already have an authorized JSONL projection of PromptUsage on standard input, omit both paths. Required fields are SessionId, Key (session UUID, colon, turn UUID), InputTokens, OutputTokens, Tokens, Complete, Failed, Cancelled and Partial. Use a non-sensitive unique local alias for each selected response. A timestamp fallback or ambiguous ID fails closed. The result intentionally omits prompts, raw arguments, paths, original IDs and unverified wall time. Its coverage is partial, even when the selected turn finished. No automatic mapping to a web conversation is assumed.
 
 Bez ścieżek program przyjmuje wybrane rekordy PromptUsage ze standardowego wejścia. Nie wyprowadza treści rozmów ani surowych identyfikatorów. Numerów nie należy przypisywać innym agentom i sesjom. Brak danych należy pozostawić jako brak pomiaru.
+
+## 4. Selected sessions / Wybrane sesje
+
+For an optional local audit, select only authorized sessions by UUID. The Python command below uses the local session files. It is separate from the Meter source adapter above. Replace the placeholders with real values. Use `--turn` only with one session. See [usage and coverage](../tools/USAGE.md) before interpreting the results.
+
+Do audytu wybierz wyłącznie dozwolone sesje po UUID. Podstaw ścieżkę i identyfikatory. Polecenie z `--turn` dotyczy jednej tury w jednej sesji. Przy kilku sesjach powtórz `--session` i pomiń `--turn`. Przed interpretacją sprawdź [zakres pomiaru](../tools/USAGE.md).
+
+```powershell
+python -B tools/hac_meter.py audit --sessions DIR --session UUID --turn TURN_UUID
+python -B tools/hac_meter.py audit --sessions DIR --session UUID --session OTHER_UUID
+```
+
+A session total may cover many answers. Report it as such. Missing or partial data cannot establish full cost or savings.
+
+Suma dla całej sesji może obejmować wiele odpowiedzi. Nie przypisuj jej pojedynczej odpowiedzi. Niepełne dane nie wystarczają do oceny całkowitego kosztu ani oszczędności.

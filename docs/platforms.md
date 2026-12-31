@@ -11,11 +11,13 @@ For work split between several chats, see the [project card, roles and handoffs]
 | English | [Short text](../chatgpt/core.en.txt) | [Full guide](../chatgpt/guide.md) |
 | Polski | [Krótka instrukcja](../chatgpt/core.pl.txt) | [Pełny przewodnik](../chatgpt/guide.pl.md) |
 
-Use the download button on the guide's GitHub page to get the file. The English guide is generated from the thirteen methods. The Polish guide is a localized edition. Either can be used independently.
+Use the download button on the guide's GitHub page to get the file. The English guide is generated from the fourteen methods. The Polish guide is a localized edition. Either can be used independently.
 
 **Across chats.** For a lighter setup, merge the short text into Custom Instructions under Personalization, if available. Preserve existing instructions and check the remaining field length. The short text works on its own. Project instructions may take precedence. Do not copy a personal profile into a shared project.
 
-**Optional skill.** If the workspace allows uploads, inspect the text-only archive first. It contains one SKILL.md, thirteen references and the license. In ChatGPT, open Plugins, then Skills, Add and Upload from your computer. Follow any scan and review prompts. If your account cannot upload a skill, use the project method above. To build the ZIP locally from the downloaded source run `python tools/build.py --skill`. The output is `dist/human-agent-collaboration.zip`.
+**Optional skill.** If the workspace allows uploads, inspect the text-only archive first. It contains one SKILL.md, fourteen references and the license. In ChatGPT, open Plugins, then Skills, Add and Upload from your computer. Follow any scan and review prompts. If your account cannot upload a skill, use the project method above. To build the ZIP locally from the downloaded source run `python tools/build.py --skill`. The output is `dist/human-agent-collaboration.zip`.
+
+**Conversation controls.** Use the [effort and delegation choices](../methods/resource-management.md) only within the client's capabilities and your permissions. A request to spend more effort can change the checks without changing the model configuration. A request for a short answer can still require careful review. The text does not activate agents, log messages or change a subscription. Test with [these scenarios](evaluation.md#check-effort-and-delegation).
 
 **Removal.** Remove only the text you added and the uploaded guide or skill. This does not erase the contents of existing conversations.
 
@@ -40,7 +42,7 @@ python tools/setup_project.py remove ../my-project --target codex
 
 The installer adds a managed section and copies the shared guide. It refuses to overwrite a modified section or a conflicting guide. If your assistant already reads AGENTS.md, avoid duplicating the same instructions in another format. Removal keeps the shared guide for other clients. Delete that file yourself only after all users of it have been removed. No client credentials, global settings or background services are required.
 
-**Upgrade from 0.2 or 0.3.0.** Keep the previous release files. Preview the update on an existing project while other editors are idle. It updates the installed managed sections together with the shared guide.
+**Upgrade from 0.2, 0.3.0 or 0.4.0.** Keep the previous release files. Preview the update on an existing project while other editors are idle. It updates the installed managed sections together with the shared guide.
 
 ```sh
 python -B tools/setup_project.py upgrade ../my-project --dry-run
@@ -49,14 +51,14 @@ python -B tools/setup_project.py upgrade ../my-project
 
 The update refuses modified or conflicting managed content. If it stops, compare the local edits with the older instructions, keep the user's independent instructions and reconcile the changed sections manually. Back up or version the affected files before a manual change. Do not remove unrelated instructions. Keep the optional card pointer outside the managed section and out of shared files where its ID is private. A guide upgrade does not migrate stored preferences or alter the user's earlier conversations.
 
-**Restore 0.3.0.** Run the 0.4 installer from this folder. Supply the previous unpacked release root containing its original `chatgpt/core.en.txt` and `chatgpt/guide.md`. The installer verifies their normalized digests, updates all installed targets and the shared guide, and leaves preference ledgers, cards and unrelated instructions untouched.
+**Restore 0.4.0 or 0.3.0.** Run the 0.5 installer from this folder. Supply the previous unpacked release root containing its original `chatgpt/core.en.txt` and `chatgpt/guide.md`. The installer verifies their normalized digests, updates all installed targets and the shared guide, and leaves preference ledgers, cards and unrelated instructions untouched.
 
 ```sh
-python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.3.0 --dry-run
-python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.3.0
+python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.4.0 --dry-run
+python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.4.0
 ```
 
-Verify the restored instructions against the earlier release. For manual setups and ChatGPT, switch only the text, guide or skill you added, keeping a copy for rollback. Review any separately added card instruction when reverting. Avoid having two versions in active use.
+To restore 0.3.0, substitute its unpacked directory in both commands. Verify the restored instructions against the earlier release. For manual setups and ChatGPT, switch only the text, guide or skill you added, keeping a copy for rollback. Review any separately added card instruction when reverting. Avoid having two versions in active use.
 
 **Manual setup.** Merge one short text into the instruction file and copy the matching guide to `.human-agent/guide.md` in your project. Add a sentence asking the assistant to consult that path when relevant. Start a new session and try an [acceptance case](evaluation.md). Client versions, policies and context limits affect what is read.
 

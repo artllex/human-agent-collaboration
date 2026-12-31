@@ -1,4 +1,4 @@
-"""Convert one explicitly selected Codex Meter turn to HAC JSONL. No persistence."""
+"""Convert one Codex Meter turn to HAC JSONL, or run 'audit --help' for local rollouts."""
 import argparse
 import json
 from pathlib import Path
@@ -51,7 +51,29 @@ def convert(lines, session, turn, label):
             "usage": {"input_tokens": inp, "output_tokens": out}}
 
 
+def audit_cli(argv):
+    if __package__:
+        from .hac_usage import audit
+    else:
+        from hac_usage import audit
+
+    parser = argparse.ArgumentParser(description="Audit explicitly selected local Codex rollouts.")
+    parser.add_argument("--sessions", required=True, type=Path, help="Local rollout directory")
+    parser.add_argument("--session", required=True, action="append", type=guid,
+                        help="Thread UUID (session_meta.id). Repeat for disjoint threads.")
+    parser.add_argument("--turn", type=guid, help="Optional turn UUID within one thread")
+    args = parser.parse_args(argv)
+    if len(set(args.session)) != len(args.session) or (args.turn and len(args.session) != 1):
+        parser.error("Select distinct threads, or one thread with --turn.")
+    result = audit(args.sessions, args.session, args.turn)
+    print(json.dumps(result))
+    if not result["complete"]:
+        sys.exit(1)
+
+
 def main():
+    if sys.argv[1:2] == ["audit"]:
+        return audit_cli(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", required=True, type=guid)
     parser.add_argument("--turn", required=True, type=guid)

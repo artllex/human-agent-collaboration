@@ -13,13 +13,13 @@ import build
 class GuideTests(unittest.TestCase):
     def test_committed_guide_matches_methods(self):
         self.assertEqual(build.guide(), (ROOT / "chatgpt/guide.md").read_text(encoding="utf-8"))
-        self.assertEqual(len(set(build.METHODS)), 13)
-        self.assertEqual(build.METHODS[11:], ("conversation-coordination", "observation"))
+        self.assertEqual(len(set(build.METHODS)), 14)
+        self.assertEqual(build.METHODS[11:], ("conversation-coordination", "observation", "resource-management"))
 
     def test_guides_cover_same_sections(self):
         for name in ("guide.md", "guide.pl.md"):
             text = (ROOT / "chatgpt" / name).read_text(encoding="utf-8")
-            self.assertIn("0.4.0", text.splitlines()[0])
+            self.assertIn("0.5.0", text.splitlines()[0])
             self.assertEqual(re.findall(r"^## (\d+)\.", text, re.M),
                              [str(i) for i in range(1, len(build.METHODS) + 1)])
             for level in range(5):
@@ -30,7 +30,7 @@ class GuideTests(unittest.TestCase):
             text = (ROOT / f"chatgpt/core.{lang}.txt").read_text(encoding="utf-8")
             self.assertTrue(300 < len(text) <= 1500)
             self.assertLessEqual(len(text.replace("\n", "\r\n")), 1500)
-            for keyword in ("ID", "§12", "§13", "HAC"):
+            for keyword in ("ID", "§12", "§13", "§14", "HAC"):
                 self.assertIn(keyword, text)
 
     def test_project_and_preview_controls_in_both_guides(self):
@@ -58,7 +58,7 @@ class GuideTests(unittest.TestCase):
             self.assertEqual(set(z.namelist()), expected | {prefix + "SKILL.md", prefix + "LICENSE.txt"})
             entry = z.read(prefix + "SKILL.md").decode()
             self.assertTrue(entry.startswith("---\nname: " + build.SKILL_NAME + "\n"))
-            self.assertIn("0.4.0", entry)
+            self.assertIn("0.5.0", entry)
             self.assertEqual(re.findall(r"^\d+\. .*?\(references/(.+?)\.md\)$", entry, re.M),
                              list(build.METHODS))
             self.assertEqual({prefix + path for path in re.findall(r"\]\(([^)]+)\)", entry)}, expected)

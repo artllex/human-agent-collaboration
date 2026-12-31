@@ -25,6 +25,9 @@ LEGACY_GUIDE_SHA256 = "2e8ecee53c881a7e0e57b8474dee7b71e9432b5e7d6535166675d6b1a
 # Normalized 0.3.0 policy (including the guide pointer) and shared English guide.
 V03_POLICY_SHA256 = "ba579bfc68a4ec2138355d6ae13f165c2980044519d27e3762a97e7e3a28469e"
 V03_GUIDE_SHA256 = "5ff1b956cd4697ab43ded88c474c5177a709534882a55520a9e872ed6798f577"
+# Same normalization, from human-agent-collaboration-0.4.0.zip.
+V04_POLICY_SHA256 = "a8201d2001864f98e5be0234ee438a80c31e97d015471bdcf95e00686faa580f"
+V04_GUIDE_SHA256 = "874bc973a8b054b5d5e29905e8dc787527164ef1ac1ea165d9b69ad17006bc7a"
 
 
 def checked(path: Path, directory=False):
@@ -113,6 +116,10 @@ def release_files(folder=SOURCE):
     return policy, source
 
 
+def release_digests(policy: bytes, source: bytes) -> tuple[str, str]:
+    return hashlib.sha256(policy).hexdigest(), hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def apply_upgrade(snapshots, changes):
     """Validate all inputs before writing and roll back only our own changes on error."""
     for path, before in snapshots.items():
@@ -144,17 +151,24 @@ def upgrade(project: Path, dry_run: bool, rollback_from: Path | None = None) -> 
     if not checked(project, directory=True):
         raise ValueError("PROJECT must be an existing directory.")
     policy, source = release_files()
-    allowed_policies = {LEGACY_POLICY_SHA256, V03_POLICY_SHA256}
-    allowed_guides = {LEGACY_GUIDE_SHA256, V03_GUIDE_SHA256}
-    if rollback_from is not None:
+    releases = {
+        (V03_POLICY_SHA256, V03_GUIDE_SHA256): "0.3.0",
+        (V04_POLICY_SHA256, V04_GUIDE_SHA256): "0.4.0",
+    }
+    if rollback_from is None:
+        # A previous upgrade may have stopped between targets.
+        allowed_policies = {LEGACY_POLICY_SHA256} | {p for p, _ in releases}
+        allowed_guides = {LEGACY_GUIDE_SHA256} | {g for _, g in releases}
+    else:
         if not checked(rollback_from, directory=True):
-            raise ValueError("Expected the unpacked 0.3.0 release directory.")
-        allowed_policies = {hashlib.sha256(policy).hexdigest()}
-        allowed_guides = {hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest()}
+            raise ValueError("Expected an unpacked 0.3.0 or 0.4.0 release directory.")
+        current_policy, current_guide = release_digests(policy, source)
+        allowed_policies = {current_policy}
+        allowed_guides = {current_guide}
         policy, source = release_files(rollback_from / "chatgpt")
-        if (hashlib.sha256(policy).hexdigest() != V03_POLICY_SHA256 or
-                hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest() != V03_GUIDE_SHA256):
-            raise ValueError("Expected unmodified 0.3.0 instructions and guide.")
+        version = releases.get(release_digests(policy, source))
+        if version is None:
+            raise ValueError("Expected matching, unmodified 0.3.0 or 0.4.0 instructions and guide.")
     guide = project / GUIDE
     shared = read(guide)
     snapshots = {guide: shared}
@@ -193,7 +207,7 @@ def upgrade(project: Path, dry_run: bool, rollback_from: Path | None = None) -> 
     count = sum(path != guide for path, _ in changes)
     if rollback_from is not None:
         action = "would restore" if dry_run else "restored"
-        return f"{action} 0.3.0 for {count} target(s) and shared guide."
+        return f"{action} {version} for {count} target(s) and shared guide."
     guide_state = "shared guide upgraded" if any(path == guide for path, _ in changes) else "shared guide current"
     return ("would upgrade" if dry_run else "upgraded") + f" {count} target(s), {guide_state}."
 
@@ -244,7 +258,7 @@ def main():
     parser.add_argument("action", choices=("install", "status", "remove", "upgrade", "rollback"))
     parser.add_argument("project", type=Path, metavar="PROJECT")
     parser.add_argument("--target", choices=TARGETS, help="client for install, status or remove")
-    parser.add_argument("--from-release", type=Path, help="unpacked 0.3.0 directory for rollback")
+    parser.add_argument("--from-release", type=Path, help="unpacked 0.3.0 or 0.4.0 directory for rollback")
     parser.add_argument("--dry-run", action="store_true", help="preview without writing")
     args = parser.parse_args()
     project_wide = args.action in ("upgrade", "rollback")

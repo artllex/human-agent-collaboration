@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 · Unreleased
+
+- Choose effort for the whole task, including corrections and user effort. Resolve critical dependencies early, reuse valid evidence and change course when work stalls.
+- Work independently by default. Recommend the smallest useful review with reasons, scope and agent count. Wait for permission before additional delegation unless the user already authorized it. Control delegation, effort and reply length separately.
+- Request a resource microreport with preview on or off. Check named local sessions with the optional [usage audit](tools/USAGE.md). Distinguish partial coverage and missing counters from measured zero. No background collection or claim of savings.
+- Add a fourteenth method to the English and Polish guides. Preserve the project card and preview controls. Keep the short instructions within 1,500 characters.
+- Recognize 0.4.0 project installations alongside earlier supported versions. Restore verified 0.4.0 or 0.3.0 files with the current installer.
+
 ## 0.4.0 · 2026-12-31
 
 - Resume ordinary project work from an authorized card by stable ID and project code. Coordinate a single project archivist with a lead per initiative, explicit handovers, corrections, version checks and a manual fallback.

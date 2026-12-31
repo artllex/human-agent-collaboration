@@ -29,7 +29,21 @@ In a regular chat, you can get excellent results by specifying the constraints, 
 
 **Make it your own.** Add one scoped preference to a private project, for example “When explaining two related concepts in this course, finish with one diagram that connects them.” A one-off request for detail need not become a permanent rule. [More evaluation prompts](docs/evaluation.md)
 
-## What is new in 0.4.0?
+## What is new in 0.5.0?
+
+**Spend effort where it changes the result.** Suppose four reports depend on how export handles IDs. First test an ID like “0017”. If the result contradicts the requirement, fix the shared cause within scope and recheck affected reports. Use earlier checks while their inputs still match. If a method stalls, change approach. Keep the required safeguards.
+
+**Control delegation separately.** By default the assistant works independently. Before an extra review it recommends how many agents to use, what each would check and why. It waits for your approval. A direct request for agents already authorizes that scope. Try these [conversation controls](methods/resource-management.md).
+
+| Choice | What to say |
+| --- | --- |
+| Delegation | “Work on your own, without agents”, “Ask before using agents” or “Use your judgment about consulting agents” |
+| Effort | “Work economically” or “Prioritize quality” |
+| Answer length | “Check thoroughly and give me two sentences.” |
+
+**Ask for evidence.** Both “Show the cost of this answer” and “HAC resource microreport” work even with preview off. Look for checks, reused evidence, agents, available counters and gaps. Actual controls and measurements depend on the client and your permissions. No savings are assumed.
+
+## Project cards and preview since 0.4
 
 **Resume across chats.** Configure one [project card and role map](docs/conversation-roles.md) per project and access scope. With the guide and a verified card ID in place, try “Let's continue Atlas.” The assistant should recover the current lead, decision, exception and next check, or tell you what it cannot verify. One archivist conversation covers the whole project. Each initiative has a lead.
 
@@ -53,7 +67,7 @@ Persistent memory is optional. The local [preference ledger](docs/platforms.md#p
 2. In ChatGPT, open Settings → Personalization → Custom Instructions. Merge the text with any instructions you already use. Keep a copy of the original.
 3. Start a new chat. Try the two examples above and ask what needs checking.
 
-**Full setup for a project** · Put the same short text in your project instructions and upload the [English guide](chatgpt/guide.md) or [Polish guide](chatgpt/guide.pl.md) as a project source. Use the download button on the guide page. The assistant can then consult the thirteen methods without you naming them. For cross-chat work, add the [project-specific instruction](docs/conversation-roles.md#configure-one-card) only where authorized.
+**Full setup for a project** · Put the same short text in your project instructions and upload the [English guide](chatgpt/guide.md) or [Polish guide](chatgpt/guide.pl.md) as a project source. Use the download button on the guide page. The assistant can then consult the fourteen methods without you naming them. For cross-chat work, add the [project-specific instruction](docs/conversation-roles.md#configure-one-card) only where authorized.
 
 **Optional skill** · If your workspace accepts skill uploads, use the [text-only ZIP](packages/human-agent-collaboration.zip) from this version. Review the [build source](tools/build.py) and [installation steps](docs/platforms.md) first. Availability depends on your client and workspace. The two setups above work independently of the ZIP.
 
@@ -70,7 +84,7 @@ Choose `codex`, `claude` or `copilot`. The optional installer uses Python 3.10+ 
 
 For an existing installation, use `python -B tools/setup_project.py upgrade ../my-project --dry-run` and review the plan before running it without the dry-run flag. See the [upgrade instructions](docs/platforms.md#code-assistants).
 
-## What's inside 0.4.0
+## What's inside 0.5.0
 
 | When you need to… | Methods |
 | --- | --- |
@@ -80,6 +94,7 @@ For an existing installation, use `python -B tools/setup_project.py upgrade ../m
 | Challenge a conclusion or learn a technique | [Independent review](methods/agent-consultation.md) · [Learning](methods/learning.md) |
 | Preserve decisions and adapt over time | [Context recovery](methods/context-recovery.md) · [Knowledge capture](methods/knowledge-capture.md) · [Working preferences](methods/collaboration-learning.md) |
 | Resume in another conversation or explain a reply | [Conversation roles and the project card](methods/conversation-coordination.md) · [Preview, microreports and cost](methods/observation.md) |
+| Decide how much work to do and when to delegate | [Time, context and agents](methods/resource-management.md) |
 
 ## What stays private
 
@@ -89,4 +104,4 @@ These instructions guide an assistant's choices. Results depend on the model, av
 
 ## Develop and evaluate
 
-Edit the English methods in `methods/` and update their Polish counterparts in `chatgpt/guide.pl.md`. Rebuild with `python tools/build.py --skill`. Inspect the generated ZIP in `dist/` and replace the matching file in `packages/` after review. The ZIP contains only the instructions, their thirteen references and the license. [Run the checks and compare behavior](docs/evaluation.md) before proposing a change. Use fictional examples in public discussions.
+Edit the English methods in `methods/` and update their Polish counterparts in `chatgpt/guide.pl.md`. Rebuild with `python tools/build.py --skill`. Inspect the generated ZIP in `dist/` and replace the matching file in `packages/` after review. The ZIP contains only the instructions, their fourteen references and the license. [Run the checks and compare behavior](docs/evaluation.md) before proposing a change. Use fictional examples in public discussions.
