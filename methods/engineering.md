@@ -1,5 +1,7 @@
 # Design around user actions and responsibilities
 
+For consequential design choices, apply HPA in section 5 once per decision.
+
 Describe one user action, its visible outcome and what must remain true. Identify who controls the data and when changes take effect.
 
 1. Trace the action through preview, confirmation, cancellation and undo. Where data could be lost, check what happens after an interruption, a retry or reopening. Include the user's likely next step.

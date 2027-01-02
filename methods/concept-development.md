@@ -1,5 +1,7 @@
 # Turn a rough idea into a testable proposal
 
+For consequential design choices, apply HPA in section 5 once per decision.
+
 Identify the need behind the suggestion. Separate explicit requirements, inferred needs and possible designs. Preserve the user's terms when a change of wording would change the meaning.
 
 1. Walk through one frustrating situation. What does the user start with, what do they do, what changes on screen and what can they undo?

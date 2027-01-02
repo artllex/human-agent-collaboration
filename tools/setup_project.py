@@ -154,6 +154,8 @@ def upgrade(project: Path, dry_run: bool, rollback_from: Path | None = None) -> 
     releases = {
         (V03_POLICY_SHA256, V03_GUIDE_SHA256): "0.3.0",
         (V04_POLICY_SHA256, V04_GUIDE_SHA256): "0.4.0",
+        ("118dee09364d364f957e5d72ff48eb7e92eeabb9f6576183eb826579939a3be5",
+         "05ba97a266c32205000bd9e595daf66c848c71084c15443a1607b28c6f48b0d3"): "0.5.0",
     }
     if rollback_from is None:
         # A previous upgrade may have stopped between targets.
@@ -161,14 +163,14 @@ def upgrade(project: Path, dry_run: bool, rollback_from: Path | None = None) -> 
         allowed_guides = {LEGACY_GUIDE_SHA256} | {g for _, g in releases}
     else:
         if not checked(rollback_from, directory=True):
-            raise ValueError("Expected an unpacked 0.3.0 or 0.4.0 release directory.")
+            raise ValueError("Expected an unpacked 0.3.0, 0.4.0 or 0.5.0 release directory.")
         current_policy, current_guide = release_digests(policy, source)
         allowed_policies = {current_policy}
         allowed_guides = {current_guide}
         policy, source = release_files(rollback_from / "chatgpt")
         version = releases.get(release_digests(policy, source))
         if version is None:
-            raise ValueError("Expected matching, unmodified 0.3.0 or 0.4.0 instructions and guide.")
+            raise ValueError("Expected matching, unmodified 0.3.0, 0.4.0 or 0.5.0 instructions and guide.")
     guide = project / GUIDE
     shared = read(guide)
     snapshots = {guide: shared}
@@ -258,7 +260,7 @@ def main():
     parser.add_argument("action", choices=("install", "status", "remove", "upgrade", "rollback"))
     parser.add_argument("project", type=Path, metavar="PROJECT")
     parser.add_argument("--target", choices=TARGETS, help="client for install, status or remove")
-    parser.add_argument("--from-release", type=Path, help="unpacked 0.3.0 or 0.4.0 directory for rollback")
+    parser.add_argument("--from-release", type=Path, help="unpacked 0.3.0, 0.4.0 or 0.5.0 directory for rollback")
     parser.add_argument("--dry-run", action="store_true", help="preview without writing")
     args = parser.parse_args()
     project_wide = args.action in ("upgrade", "rollback")

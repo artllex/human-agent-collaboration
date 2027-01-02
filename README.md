@@ -1,5 +1,9 @@
 # Human–Agent Collaboration
 
+## HAC 0.6.0 · HPA
+
+[Historical Precedent Analysis](methods/decision-support.md) compares past debates and outcomes before a major decision. Try “Should we support third-party extensions now? Look for a counterexample.” Choose Light, Standard or Deep, or let the agent scale effort. Skip routine edits.
+
 **A practical guide to working with AI agents.** Get help that fits the request, keeps decisions in context and spends effort where a mistake would matter.
 
 [Polski](README.pl.md) · [ChatGPT setup](#start-in-chatgpt) · [Other assistants](docs/platforms.md#code-assistants) · [Try evaluation scenarios](docs/evaluation.md) · [MIT](LICENSE)
@@ -84,7 +88,7 @@ Choose `codex`, `claude` or `copilot`. The optional installer uses Python 3.10+ 
 
 For an existing installation, use `python -B tools/setup_project.py upgrade ../my-project --dry-run` and review the plan before running it without the dry-run flag. See the [upgrade instructions](docs/platforms.md#code-assistants).
 
-## What's inside 0.5.0
+## What's inside 0.6.0
 
 | When you need to… | Methods |
 | --- | --- |

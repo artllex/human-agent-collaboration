@@ -19,7 +19,7 @@ class GuideTests(unittest.TestCase):
     def test_guides_cover_same_sections(self):
         for name in ("guide.md", "guide.pl.md"):
             text = (ROOT / "chatgpt" / name).read_text(encoding="utf-8")
-            self.assertIn("0.5.0", text.splitlines()[0])
+            self.assertIn("0.6.0", text.splitlines()[0])
             self.assertEqual(re.findall(r"^## (\d+)\.", text, re.M),
                              [str(i) for i in range(1, len(build.METHODS) + 1)])
             for level in range(5):
@@ -58,7 +58,7 @@ class GuideTests(unittest.TestCase):
             self.assertEqual(set(z.namelist()), expected | {prefix + "SKILL.md", prefix + "LICENSE.txt"})
             entry = z.read(prefix + "SKILL.md").decode()
             self.assertTrue(entry.startswith("---\nname: " + build.SKILL_NAME + "\n"))
-            self.assertIn("0.5.0", entry)
+            self.assertIn("0.6.0", entry)
             self.assertEqual(re.findall(r"^\d+\. .*?\(references/(.+?)\.md\)$", entry, re.M),
                              list(build.METHODS))
             self.assertEqual({prefix + path for path in re.findall(r"\]\(([^)]+)\)", entry)}, expected)
@@ -70,3 +70,18 @@ class GuideTests(unittest.TestCase):
             expected = {build.SKILL_NAME + "/" + key: text.encode() for key, text in build.skill_files()}
             self.assertEqual(len(z.namelist()), len(expected))
             self.assertEqual({name: z.read(name) for name in z.namelist()}, expected)
+
+
+class Precedents(unittest.TestCase):
+    def test_published_guides(self):
+        for lang, guide, checks in [
+            ("en", "guide.md", ["Historical context", "Counterexamples", "Timing", "Transferability"]),
+            ("pl", "guide.pl.md", ["Kontekst historyczny", "Kontrprzykłady", "Moment zastosowania", "Przenoszalność"]),
+        ]:
+            folder = ROOT / "chatgpt"
+            self.assertIn("HPA", (folder / f"core.{lang}.txt").read_text("utf8"))
+            text = (folder / guide).read_text("utf8")
+            for key in ["Light", "Standard", "Deep", *checks]:
+                self.assertIn(f"**{key}**", text)
+
+

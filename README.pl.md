@@ -1,5 +1,9 @@
 # Human–Agent Collaboration
 
+## HAC 0.6.0 · HPA
+
+[Analiza precedensów historycznych](chatgpt/guide.pl.md) pomaga ocenić istotne decyzje. Zapytaj „Kiedy powinniśmy umożliwić tworzenie wtyczek? Sprawdź kontrprzykład”. Wybierz Light, Standard albo Deep lub pozostaw dobór agentowi. Pomijaj rutynowe zmiany.
+
 **Sposób pracy człowieka z agentami AI.** Czternaście procedur pomaga dobrać zakres pracy, sprawdzać wyniki i pamiętać, dlaczego zapadła decyzja.
 
 [English](README.md) · [Instalacja w ChatGPT](#jak-zacząć-w-chatgpt) · [Instrukcja po polsku](chatgpt/core.pl.txt) · [Pełny przewodnik](chatgpt/guide.pl.md) · [Licencja MIT](LICENSE)
@@ -79,9 +83,9 @@ python tools/setup_project.py status ../moj-projekt --target codex
 
 Inne cele to `claude` i `copilot`. Wycofanie dopisku wykonuje `python tools/setup_project.py remove ../moj-projekt --target codex`. Wspólny przewodnik zostaje w projekcie. Szczegóły opisuje [instrukcja techniczna](docs/platforms.md).
 
-Jeżeli masz już zainstalowaną wersję 0.2, 0.3.0 lub 0.4.0, zachowaj jej kopię i sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
+Jeżeli masz już zainstalowaną wersję 0.2, 0.3.0, 0.4.0 lub 0.5.0, zachowaj jej kopię i sprawdź plan aktualizacji poleceniem `python -B tools/setup_project.py upgrade ../moj-projekt --dry-run`. Następnie uruchom je bez flagi podglądu. Przy zmodyfikowanych blokach porównaj lokalne zmiany z nową wersją i zachowaj własne instrukcje. Aktualizacja przewodnika nie przenosi automatycznie zapisanych preferencji.
 
-**Powrót do 0.4.0 lub 0.3.0** obejmuje wszystkie zainstalowane cele i wspólny przewodnik. Z katalogu 0.5 uruchom `python -B tools/setup_project.py rollback ../moj-projekt --from-release ../hac-0.4.0 --dry-run`, wskazując katalog poprzedniej wersji z oryginalnymi plikami w `chatgpt/`. Aby przywrócić 0.3.0, wskaż katalog tej wersji. Po sprawdzeniu planu usuń flagę podglądu i powtórz polecenie. W ChatGPT przywróć wcześniej zachowane fragmenty instrukcji, przewodnik lub ZIP. Sprawdź osobno dodaną instrukcję karty. Karta i preferencje pozostają w swoim miejscu.
+**Powrót do 0.5.0, 0.4.0 lub 0.3.0** obejmuje wszystkie zainstalowane cele i wspólny przewodnik. Z katalogu 0.6 uruchom `python -B tools/setup_project.py rollback ../moj-projekt --from-release ../hac-0.5.0 --dry-run`, wskazując katalog poprzedniej wersji z oryginalnymi plikami w `chatgpt/`. Aby przywrócić 0.3.0, wskaż katalog tej wersji. Po sprawdzeniu planu usuń flagę podglądu i powtórz polecenie. W ChatGPT przywróć wcześniej zachowane fragmenty instrukcji, przewodnik lub ZIP. Sprawdź osobno dodaną instrukcję karty. Karta i preferencje pozostają w swoim miejscu.
 
 ## Jak zachować prywatność
 

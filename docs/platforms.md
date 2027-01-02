@@ -42,7 +42,7 @@ python tools/setup_project.py remove ../my-project --target codex
 
 The installer adds a managed section and copies the shared guide. It refuses to overwrite a modified section or a conflicting guide. If your assistant already reads AGENTS.md, avoid duplicating the same instructions in another format. Removal keeps the shared guide for other clients. Delete that file yourself only after all users of it have been removed. No client credentials, global settings or background services are required.
 
-**Upgrade from 0.2, 0.3.0 or 0.4.0.** Keep the previous release files. Preview the update on an existing project while other editors are idle. It updates the installed managed sections together with the shared guide.
+**Upgrade from 0.2, 0.3.0, 0.4.0 or 0.5.0.** Keep the previous release files. Preview the update on an existing project while other editors are idle. It updates the installed managed sections together with the shared guide.
 
 ```sh
 python -B tools/setup_project.py upgrade ../my-project --dry-run
@@ -51,11 +51,11 @@ python -B tools/setup_project.py upgrade ../my-project
 
 The update refuses modified or conflicting managed content. If it stops, compare the local edits with the older instructions, keep the user's independent instructions and reconcile the changed sections manually. Back up or version the affected files before a manual change. Do not remove unrelated instructions. Keep the optional card pointer outside the managed section and out of shared files where its ID is private. A guide upgrade does not migrate stored preferences or alter the user's earlier conversations.
 
-**Restore 0.4.0 or 0.3.0.** Run the 0.5 installer from this folder. Supply the previous unpacked release root containing its original `chatgpt/core.en.txt` and `chatgpt/guide.md`. The installer verifies their normalized digests, updates all installed targets and the shared guide, and leaves preference ledgers, cards and unrelated instructions untouched.
+**Restore 0.5.0, 0.4.0 or 0.3.0.** Run the 0.6 installer from this folder. Supply the previous unpacked release root containing its original `chatgpt/core.en.txt` and `chatgpt/guide.md`. The installer verifies their normalized digests, updates all installed targets and the shared guide, and leaves preference ledgers, cards and unrelated instructions untouched.
 
 ```sh
-python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.4.0 --dry-run
-python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.4.0
+python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.5.0 --dry-run
+python -B tools/setup_project.py rollback ../my-project --from-release ../hac-0.5.0
 ```
 
 To restore 0.3.0, substitute its unpacked directory in both commands. Verify the restored instructions against the earlier release. For manual setups and ChatGPT, switch only the text, guide or skill you added, keeping a copy for rollback. Review any separately added card instruction when reverting. Avoid having two versions in active use.

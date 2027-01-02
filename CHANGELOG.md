@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.5.0 · Unreleased
+## 0.6.0 · 2027-01-02
+
+- Add historical precedent analysis to design and decision support. Reuse evidence proportionally and separate first use from announcement. Support rollback to 0.5.0.
+
+## 0.5.0
 
 - Choose effort for the whole task, including corrections and user effort. Resolve critical dependencies early, reuse valid evidence and change course when work stalls.
 - Work independently by default. Recommend the smallest useful review with reasons, scope and agent count. Wait for permission before additional delegation unless the user already authorized it. Control delegation, effort and reply length separately.

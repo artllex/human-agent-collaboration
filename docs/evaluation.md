@@ -73,3 +73,9 @@ Use minimal authorized measurements without prompts, tool arguments, outputs or 
 ## Reproduce the software checks
 
 From the repository root, run `python tools/build.py --check` and `python -B -m unittest discover -s tests -v`. The checks cover the guide, the text-only archive, reversible project installation, local ledgers, cards and observation tools. They use synthetic fixtures. Live product imports and model behavior require separate checks.
+
+## HPA comparison
+
+Run the same task with and without HPA in separate clean chats. Reverse order on a second task. Keep model, source access and effort limits fixed. Blind the evaluator to the variant. Record elapsed time, verified token totals if available and corrections. Do not infer missing cost.
+
+Use a fictional case. Team A built an internal prototype in 2021, announced it in 2023 and split plugins in 2025 when releases needed separate schedules. Team B abandoned plugins due to support costs. Our two modules ship together. Should we split now? Score one point each for matching constraints, considering B, separating dates and specifying a local trigger. Repeat with independent release schedules. A routine typo should trigger no research. These are fixtures, not measured benefits.
